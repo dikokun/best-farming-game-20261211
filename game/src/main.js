@@ -54,7 +54,7 @@ const decor = buildFarmDecor(scene);
 const village = buildVillage(scene);
 const BUILDINGS = [
   { id: "bakery", x: -13.4, z: -0.8 },
-  { id: "dairy", x: 12.9, z: -1.4 },
+  { id: "dairy", x: 11.7, z: -1.9 },
   { id: "jamKitchen", x: -4.9, z: -8.3 },
   { id: "loom", x: 1.8, z: -8.6 },
 ];
