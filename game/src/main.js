@@ -63,8 +63,8 @@ farmer.root.position.set(-1.2, 0, 2.7);
 farmer.root.rotation.y = -0.5;
 farmer.setTool("hoe");
 const animals = [
-  buildChicken(scene, 8.2, 7.6), buildChicken(scene, 9.6, 8.6),
-  buildChicken(scene, 7.4, 9.0), buildCow(scene, 10.2, 8.4),
+  buildChicken(scene, 7.6, 8.2), buildChicken(scene, 8.8, 8.6),
+  buildChicken(scene, 7.0, 7.3), buildCow(scene, 8.7, 7.1),
   buildPig(scene, -8.4, -6.0), buildSheep(scene, 12.0, 1.8),
 ];
 let goat = null;
@@ -311,7 +311,7 @@ function buyItem(item) {
   }
   if (item.id === "sprinkler") sprinkler.setEnabled(true);
   if (item.id === "goat" && !goat) {
-    goat = buildGoat(scene, 6.4, 9.2);
+    goat = buildGoat(scene, 6.1, 8.0);
     animals.push(goat);
     scene.meshes.forEach((m) => { if (m.castShadow) shadows.addShadowCaster(m); });
   }
@@ -703,7 +703,7 @@ if (shotMode) {
     setToolLabel, toggleShop, buyItem, sun, sprinkler,
     village,
     addGoat: () => {
-      if (!goat) { goat = buildGoat(scene, 6.4, 9.2); animals.push(goat); }
+      if (!goat) { goat = buildGoat(scene, 6.1, 8.0); animals.push(goat); }
       return goat;
     },
   });

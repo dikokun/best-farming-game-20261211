@@ -243,8 +243,8 @@ export function buildPondAndTrees(scene) {
   rim.material = flatMaterial(scene, "#e3d3ac");
   rim.parent = root; rim.receiveShadow = true;
   const treeSpots = [
-    [-12.6, -7.6, 1.25], [-9.8, -8.6, 1.0], [12.8, -1.5, 1.15], [13.2, 6.8, 1.3],
-    [-13.4, 1.8, 1.05], [4.8, -8.8, 1.2], [-3.4, -9.0, 0.95], [12.4, 9.2, 1.0],
+    [-12.6, -7.6, 1.25], [-9.8, -8.6, 1.0], [12.8, -1.5, 1.15], [-6.8, 9.4, 1.2],
+    [-13.4, 1.8, 1.05], [4.8, -8.8, 1.2], [-3.4, -9.0, 0.95], [14.0, -6.4, 1.0],
   ];
   for (const [x, z, s] of treeSpots) {
     const tree = new BABYLON.TransformNode("tree", scene);
@@ -482,7 +482,7 @@ export function buildFarmDecor(scene) {
         z + (rand() - 0.5) * 1.2, 0.17).castShadow = false;
     }
   }
-  for (const [x, z, s] of [[-12.2, 8.8, 1.1], [11.8, -4.6, 0.9], [-4.2, 9.6, 0.8], [13.8, 9.4, 1.25]]) {
+  for (const [x, z, s] of [[-12.2, 8.8, 1.1], [11.8, -4.6, 0.9], [-4.2, 9.6, 0.8], [-14.0, -4.2, 1.25]]) {
     const rock = ball(scene, root, "#aeb9c2", x, 0.42 * s, z, 1.15 * s, 0.72);
     rock.rotation.y = x * 1.7;
   }
