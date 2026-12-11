@@ -61,10 +61,10 @@ export function stageShot(name, ctx) {
     farmer.setTool("hoe");
     farmer.frozenSwing = 0.45;
     ctx.setToolLabel("🪓", "Hoe — E tills the soil");
-    camera.setTarget(new BABYLON.Vector3(-0.7, 0.4, 0.7));
-    camera.alpha = 2.24;
-    camera.beta = 1.08;
-    camera.radius = 26.5;
+    camera.setTarget(new BABYLON.Vector3(0.6, 0.4, -0.4));
+    camera.alpha = 2.02;
+    camera.beta = 1.06;
+    camera.radius = 27;
   } else if (name === "plot") {
     fillField(ctx);
     richState(ctx, 12, 612);

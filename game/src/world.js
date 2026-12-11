@@ -355,7 +355,7 @@ export function buildFarmDecor(scene) {
   const wellWater = BABYLON.MeshBuilder.CreateCylinder("wellWater",
     { diameter: 1.42, height: 0.1, tessellation: 12 }, scene);
   wellWater.position.y = 0.92;
-  wellWater.material = flatMaterial(scene, "#2e7fb8");
+  wellWater.material = flatMaterial(scene, "#57b6dd");
   wellWater.parent = well;
   for (const sx of [-0.95, 0.95]) box(scene, well, "#7a4a24", sx, 1.5, 0, 0.15, 3.0, 0.15);
   const wellRoofL = box(scene, well, "#c0392b", -0.62, 3.25, 0, 1.7, 0.14, 1.9);
