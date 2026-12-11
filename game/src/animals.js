@@ -124,6 +124,30 @@ export function buildGoat(scene, x, z) {
 export function animateAnimals(animals, dt, time) {
   for (const a of animals) {
     a.phase += dt;
+    // wander the pasture: pick a nearby spot, amble to it, graze, repeat
+    if (!a.wander) a.wander = { tx: a.home.x, tz: a.home.z, wait: a.phase % 3 };
+    const w = a.wander;
+    const dx = w.tx - a.root.position.x;
+    const dz = w.tz - a.root.position.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 0.25) {
+      w.wait -= dt;
+      if (w.wait <= 0) {
+        w.tx = Math.min(27.5, Math.max(15.5, a.home.x + (Math.random() - 0.5) * 7));
+        w.tz = Math.min(6.2, Math.max(-4.6, a.home.z + (Math.random() - 0.5) * 6));
+        w.wait = 2 + Math.random() * 4;
+      }
+    } else {
+      const speed = a.kind === "chicken" ? 0.85 : 0.5;
+      a.root.position.x += (dx / dist) * speed * dt;
+      a.root.position.z += (dz / dist) * speed * dt;
+      const targetYaw = Math.atan2(dx, dz);
+      let turn = targetYaw - a.root.rotation.y;
+      while (turn > Math.PI) turn -= Math.PI * 2;
+      while (turn < -Math.PI) turn += Math.PI * 2;
+      a.root.rotation.y += turn * Math.min(1, dt * 3);
+      a.root.position.y = Math.abs(Math.sin(a.phase * 7)) * 0.045;
+    }
     if (a.kind === "chicken") {
       const peck = Math.max(0, Math.sin(a.phase * 2.2)) ** 3;
       a.head.rotation.x = peck * 0.85;
