@@ -78,6 +78,7 @@ export function toggleShop(state, onBuy, force) {
   const shop = el("shop");
   const open = force !== undefined ? force : shop.style.display !== "block";
   shop.style.display = open ? "block" : "none";
+  el("toolCard").style.visibility = open ? "hidden" : "visible";
   if (!open) return;
   el("shopSub").textContent =
     `You hold 🪙 ${state.coins} · basket worth 🪙 ${harvestValue(state)} — press B to close`;

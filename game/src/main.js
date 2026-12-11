@@ -65,7 +65,7 @@ farmer.setTool("hoe");
 const animals = [
   buildChicken(scene, 19.2, 0.6), buildChicken(scene, 21.4, 2.8),
   buildChicken(scene, 17.9, 3.4), buildCow(scene, 22.8, 3.2),
-  buildPig(scene, -8.4, -6.0), buildSheep(scene, 12.0, 1.8),
+  buildPig(scene, 18.4, -2.6), buildSheep(scene, 23.6, -1.4),
 ];
 let goat = null;
 
@@ -345,7 +345,7 @@ function advanceDay() {
 // ---- the delivery truck: arrives, loads order by order, leaves full ---------
 const truckState = { phase: "parked", timer: 0, loaded: 0, paid: 0 };
 village.truck.position.set(11.6, 0, 5.9);
-village.truck.rotation.y = Math.PI / 2;
+village.truck.rotation.y = 0;
 village.setTruckLoad(0);
 
 function nearTruck() {
@@ -445,7 +445,7 @@ function updateTruck(dt) {
     }
   } else if (truckState.phase === "arriving") {
     driveTruckAlong(dt, truckState.route, 9.5, () => {
-      truck.rotation.y = Math.PI / 2;
+      truck.rotation.y = 0;
       truckState.route = null;
       truckState.phase = "parked";
       showToast("🚚 Truck parked — load the orders with E");
