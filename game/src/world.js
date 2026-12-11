@@ -47,13 +47,13 @@ function cone(scene, parent, hex, x, y, z, d, h) {
 
 export function buildIsland(scene) {
   const root = new BABYLON.TransformNode("island", scene);
-  const grass = box(scene, root, "#6fbf45", 0, -0.55, 0, 30, 1.1, 22);
+  const grass = box(scene, root, "#63b83e", 0, -0.55, 0, 30, 1.1, 22);
   grass.castShadow = false;
   box(scene, root, "#5da83c", 0, -1.25, 0, 31.4, 0.5, 23.4).castShadow = false;
   box(scene, root, "#8a5a2b", 0, -2.1, 0, 29, 1.4, 21).castShadow = false;
   // mown stripes
   for (let i = 0; i < 7; i++) {
-    const stripe = box(scene, root, i % 2 ? "#77c84e" : "#69b741",
+    const stripe = box(scene, root, i % 2 ? "#6fc247" : "#5cae38",
       -13.5 + i * 4.5, 0.012, 0, 4.5, 0.024, 21.6);
     stripe.castShadow = false;
   }
@@ -196,8 +196,8 @@ export function buildPondAndTrees(scene) {
     trunk.position.y = 0.85;
     trunk.material = flatMaterial(scene, "#7a4a24");
     trunk.parent = tree; trunk.castShadow = true;
-    ball(scene, tree, "#3e9f35", 0, 2.7 * s, 0, 2.5 * s, 0.92);
-    ball(scene, tree, "#4db344", -0.85 * s, 2.05 * s, 0.3, 1.6 * s, 0.9);
+    ball(scene, tree, "#2f9e33", 0, 2.7 * s, 0, 2.5 * s, 0.92);
+    ball(scene, tree, "#3cb54a", -0.85 * s, 2.05 * s, 0.3, 1.6 * s, 0.9);
     ball(scene, tree, "#5da244", 0.85 * s, 2.15 * s, -0.25, 1.7 * s, 0.9);
     for (let i = 0; i < 5; i++) {
       const a = i * 1.35 + x;
@@ -269,4 +269,239 @@ export function buildFences(scene) {
     }
   }
   return root;
+}
+
+// ---- Farm Day density pass: windmill, scarecrow, beehives, flower beds,
+// ---- well, cart, lamps, bushes, rocks, lily pads and butterflies.
+export function buildFarmDecor(scene) {
+  const root = new BABYLON.TransformNode("farmDecor", scene);
+  const animated = { windmillBlades: null, butterflies: [], scarecrowArm: null };
+
+  // windmill on the north-east rise
+  const mill = new BABYLON.TransformNode("windmill", scene);
+  mill.position.set(12.6, 0, -8.2);
+  mill.rotation.y = 0.65;
+  mill.parent = root;
+  const tower = BABYLON.MeshBuilder.CreateCylinder("millTower",
+    { diameterTop: 1.7, diameterBottom: 2.5, height: 5.6, tessellation: 10 }, scene);
+  tower.position.y = 2.8;
+  tower.material = flatMaterial(scene, "#fdf6e3");
+  tower.parent = mill; tower.castShadow = true;
+  cone(scene, mill, "#b3541e", 0, 6.35, 0, 2.5, 1.7);
+  box(scene, mill, "#7a4a24", 0, 0.95, 1.16, 0.85, 1.9, 0.12);
+  box(scene, mill, "#7ec8e3", 0, 3.9, 1.02, 0.62, 0.78, 0.1);
+  const blades = new BABYLON.TransformNode("windmillBlades", scene);
+  blades.position.set(0, 5.35, 1.35);
+  blades.parent = mill;
+  for (let i = 0; i < 4; i++) {
+    const blade = new BABYLON.TransformNode("blade", scene);
+    blade.rotation.z = (i * Math.PI) / 2 + 0.4;
+    blade.parent = blades;
+    box(scene, blade, "#a06a35", 0, 1.55, 0, 0.14, 3.1, 0.08);
+    box(scene, blade, "#ffffff", 0.42, 2.15, -0.05, 0.72, 1.85, 0.05);
+  }
+  ball(scene, blades, "#b3541e", 0, 0, 0.12, 0.5);
+  animated.windmillBlades = blades;
+
+  // scarecrow watching the rows
+  const scare = new BABYLON.TransformNode("scarecrow", scene);
+  scare.position.set(3.05, 0, -3.55);
+  scare.rotation.y = 0.5;
+  scare.parent = root;
+  box(scene, scare, "#7a4a24", 0, 1.05, 0, 0.14, 2.1, 0.14);
+  const scareArm = box(scene, scare, "#7a4a24", 0, 1.62, 0, 1.7, 0.12, 0.12);
+  scareArm.rotation.z = 0.1;
+  animated.scarecrowArm = scareArm;
+  box(scene, scare, "#3d7ea6", 0, 1.32, 0, 0.72, 0.85, 0.4);
+  box(scene, scare, "#e8c84a", -0.88, 1.55, 0, 0.3, 0.42, 0.3);
+  box(scene, scare, "#e8c84a", 0.88, 1.72, 0, 0.3, 0.42, 0.3);
+  ball(scene, scare, "#f2d492", 0, 2.12, 0, 0.56);
+  const scareBrim = BABYLON.MeshBuilder.CreateCylinder("scareHat",
+    { diameter: 0.95, height: 0.07, tessellation: 14 }, scene);
+  scareBrim.position.y = 2.34;
+  scareBrim.material = flatMaterial(scene, "#d9a83c");
+  scareBrim.parent = scare;
+  cone(scene, scare, "#e8c84a", 0, 2.58, 0, 0.55, 0.5);
+  const crow = new BABYLON.TransformNode("crow", scene);
+  crow.position.set(0.72, 1.86, 0);
+  crow.parent = scare;
+  ball(scene, crow, "#2b2b3a", 0, 0.16, 0, 0.34, 0.9);
+  ball(scene, crow, "#2b2b3a", 0, 0.36, 0.14, 0.22);
+  cone(scene, crow, "#f0a51a", 0, 0.34, 0.34, 0.1, 0.22).rotation.x = Math.PI / 2;
+
+  // beehives by the sunflowers
+  for (const [x, z] of [[-11.8, -3.2], [-10.7, -4.3]]) {
+    const hive = new BABYLON.TransformNode("beehive", scene);
+    hive.position.set(x, 0, z);
+    hive.parent = root;
+    box(scene, hive, "#a06a35", 0, 0.3, 0, 0.16, 0.6, 0.16);
+    for (let i = 0; i < 3; i++) {
+      box(scene, hive, i % 2 ? "#f0c94a" : "#e8b93a", 0, 0.78 + i * 0.34, 0,
+        0.92 - i * 0.1, 0.34, 0.92 - i * 0.1);
+    }
+    cone(scene, hive, "#b3541e", 0, 2.05, 0, 1.05, 0.55);
+    box(scene, hive, "#5a3d16", 0, 0.78, 0.47, 0.34, 0.16, 0.04);
+  }
+
+  // stone well with bucket
+  const well = new BABYLON.TransformNode("well", scene);
+  well.position.set(5.4, 0, -1.8);
+  well.parent = root;
+  const wellRing = BABYLON.MeshBuilder.CreateCylinder("wellRing",
+    { diameter: 1.7, height: 0.95, tessellation: 12 }, scene);
+  wellRing.position.y = 0.48;
+  wellRing.material = flatMaterial(scene, "#9aa5ad");
+  wellRing.parent = well; wellRing.castShadow = true;
+  const wellWater = BABYLON.MeshBuilder.CreateCylinder("wellWater",
+    { diameter: 1.42, height: 0.1, tessellation: 12 }, scene);
+  wellWater.position.y = 0.92;
+  wellWater.material = flatMaterial(scene, "#2e7fb8");
+  wellWater.parent = well;
+  for (const sx of [-0.95, 0.95]) box(scene, well, "#7a4a24", sx, 1.5, 0, 0.15, 3.0, 0.15);
+  const wellRoofL = box(scene, well, "#c0392b", -0.62, 3.25, 0, 1.7, 0.14, 1.9);
+  wellRoofL.rotation.z = 0.55;
+  const wellRoofR = box(scene, well, "#c0392b", 0.62, 3.25, 0, 1.7, 0.14, 1.9);
+  wellRoofR.rotation.z = -0.55;
+  box(scene, well, "#a06a35", 0, 2.72, 0, 2.0, 0.16, 0.16);
+  box(scene, well, "#8a5a2b", 0, 1.95, 0, 0.5, 0.55, 0.5);
+
+  // harvest cart with pumpkins
+  const cart = new BABYLON.TransformNode("cart", scene);
+  cart.position.set(-8.9, 0, 4.9);
+  cart.rotation.y = 0.8;
+  cart.parent = root;
+  box(scene, cart, "#a06a35", 0, 0.85, 0, 2.3, 0.16, 1.5);
+  for (const sz of [-0.72, 0.72]) box(scene, cart, "#b07a3f", 0, 1.18, sz, 2.3, 0.55, 0.1);
+  for (const sx of [-1.12, 1.12]) box(scene, cart, "#b07a3f", sx, 1.18, 0, 0.1, 0.55, 1.5);
+  for (const sx of [-0.95, 0.95]) {
+    const wheel = BABYLON.MeshBuilder.CreateCylinder("cartWheel",
+      { diameter: 1.05, height: 0.14, tessellation: 14 }, scene);
+    wheel.position.set(sx, 0.53, 0.82);
+    wheel.rotation.x = Math.PI / 2;
+    wheel.material = flatMaterial(scene, "#7a4a24");
+    wheel.parent = cart; wheel.castShadow = true;
+    const hub = BABYLON.MeshBuilder.CreateCylinder("cartHub",
+      { diameter: 0.3, height: 0.2, tessellation: 10 }, scene);
+    hub.position.set(sx, 0.53, 0.82);
+    hub.rotation.x = Math.PI / 2;
+    hub.material = flatMaterial(scene, "#e8c84a");
+    hub.parent = cart;
+  }
+  for (const [x, z, hex] of [[-0.6, 0.1, "#ef7d1a"], [0.25, -0.25, "#ef7d1a"],
+      [0.75, 0.3, "#ffc61a"], [-0.15, 0.4, "#e23b2e"]]) {
+    ball(scene, cart, hex, x, 1.32, z, 0.62, 0.82);
+  }
+  const handle = box(scene, cart, "#7a4a24", 1.85, 0.62, 0, 1.5, 0.11, 0.11);
+  handle.rotation.z = -0.32;
+
+  // flower beds with stone borders along the south fence
+  const bedColors = ["#ff5f8f", "#ffd93d", "#ff8c42", "#c39bd3", "#ffffff", "#ff6b6b"];
+  let seed = 31;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const bx of [-6.5, -2.5, 1.5]) {
+    box(scene, root, "#5f3717", bx, 0.14, 8.9, 3.4, 0.28, 1.1).castShadow = false;
+    for (let i = 0; i < 14; i++) {
+      const x = bx - 1.5 + rand() * 3.0;
+      const z = 8.9 + (rand() - 0.5) * 0.75;
+      ball(scene, root, "#3e9f35", x, 0.38, z, 0.34, 0.8).castShadow = false;
+      ball(scene, root, bedColors[(i + 12) % bedColors.length],
+        x, 0.62, z, 0.26, 0.85).castShadow = false;
+    }
+    for (let i = 0; i < 9; i++) {
+      ball(scene, root, "#cfd8dc", bx - 1.65 + i * 0.42, 0.16, 9.52, 0.3, 0.75)
+        .castShadow = false;
+    }
+  }
+
+  // bushes, rocks, mushrooms, lamp posts
+  const bushSpots = [[-13.2, -8.8], [5.2, 8.6], [13.6, 2.8], [-13.6, 5.2], [7.2, -8.9], [-5.2, -9.3]];
+  for (const [x, z] of bushSpots) {
+    ball(scene, root, "#2e8f3a", x, 0.62, z, 1.7, 0.82);
+    ball(scene, root, "#3e9f35", x + 0.75, 0.48, z + 0.3, 1.2, 0.82);
+    for (let i = 0; i < 4; i++) {
+      ball(scene, root, "#ff5f8f", x + (rand() - 0.5) * 1.5, 0.95 + rand() * 0.4,
+        z + (rand() - 0.5) * 1.2, 0.17).castShadow = false;
+    }
+  }
+  for (const [x, z, s] of [[-12.2, 8.8, 1.1], [11.8, -4.6, 0.9], [-4.2, 9.6, 0.8], [13.8, 9.4, 1.25]]) {
+    const rock = ball(scene, root, "#aeb9c2", x, 0.42 * s, z, 1.15 * s, 0.72);
+    rock.rotation.y = x * 1.7;
+  }
+  for (const [x, z] of [[-11.4, -6.8], [-10.9, -6.1], [6.1, -8.2]]) {
+    box(scene, root, "#fdf6e3", x, 0.22, z, 0.2, 0.44, 0.2);
+    cone(scene, root, "#e2543e", x, 0.62, z, 0.62, 0.45);
+    ball(scene, root, "#ffffff", x + 0.14, 0.72, z + 0.1, 0.11).castShadow = false;
+  }
+  for (const [x, z] of [[4.9, 4.9], [-9.9, -4.9], [12.9, 6.9]]) {
+    box(scene, root, "#3a3a3a", x, 1.35, z, 0.13, 2.7, 0.13);
+    ball(scene, root, "#ffe9a8", x, 2.95, z, 0.46);
+    cone(scene, root, "#3a3a3a", x, 3.32, z, 0.72, 0.4);
+  }
+
+  // barrels and crates by the barn door
+  for (const [x, z] of [[6.2, -4.4], [6.95, -4.9], [6.55, -3.7]]) {
+    const barrel = BABYLON.MeshBuilder.CreateCylinder("barrel",
+      { diameterTop: 0.72, diameterBottom: 0.72, height: 1.05, tessellation: 12 }, scene);
+    barrel.position.set(x, 0.53, z);
+    barrel.material = flatMaterial(scene, "#a06a35");
+    barrel.parent = root; barrel.castShadow = true;
+    const hoop = BABYLON.MeshBuilder.CreateCylinder("barrelHoop",
+      { diameter: 0.76, height: 0.1, tessellation: 12 }, scene);
+    hoop.position.set(x, 0.82, z);
+    hoop.material = flatMaterial(scene, "#5a3d16");
+    hoop.parent = root;
+  }
+
+  // lily pads and a duck on the pond
+  for (const [x, z] of [[-11.8, 5.6], [-9.6, 7.3], [-10.4, 6.1]]) {
+    const pad = BABYLON.MeshBuilder.CreateCylinder("lilyPad",
+      { diameter: 0.85, height: 0.06, tessellation: 12 }, scene);
+    pad.position.set(x, 0.17, z);
+    pad.material = flatMaterial(scene, "#3e9f35");
+    pad.parent = root;
+  }
+  ball(scene, root, "#ff9ecb", -11.8, 0.34, 5.6, 0.3, 0.8);
+  const duck = new BABYLON.TransformNode("duck", scene);
+  duck.position.set(-9.9, 0.16, 6.6);
+  duck.rotation.y = -0.8;
+  duck.parent = root;
+  ball(scene, duck, "#ffffff", 0, 0.22, 0, 0.62, 0.82);
+  ball(scene, duck, "#ffffff", 0, 0.52, 0.3, 0.36);
+  cone(scene, duck, "#f0a51a", 0, 0.48, 0.56, 0.2, 0.3).rotation.x = Math.PI / 2;
+  animated.duck = duck;
+
+  // butterflies over the flower beds
+  const wingColors = ["#ff9ecb", "#7ec8f7", "#ffd93d", "#c39bd3"];
+  for (let i = 0; i < 5; i++) {
+    const bf = new BABYLON.TransformNode("butterfly", scene);
+    bf.position.set(-6 + i * 2.4, 1.5, 8.2);
+    bf.parent = root;
+    const wingL = box(scene, bf, wingColors[i % 4], -0.17, 0, 0, 0.34, 0.03, 0.26);
+    const wingR = box(scene, bf, wingColors[i % 4], 0.17, 0, 0, 0.34, 0.03, 0.26);
+    wingL.castShadow = wingR.castShadow = false;
+    animated.butterflies.push({ node: bf, wingL, wingR, phase: i * 1.7,
+      homeX: -6 + i * 2.4, homeZ: 8.2 - (i % 2) * 1.6 });
+  }
+  return animated;
+}
+
+export function animateDecor(animated, dt, time) {
+  if (animated.windmillBlades) animated.windmillBlades.rotation.z += dt * 0.55;
+  if (animated.scarecrowArm) {
+    animated.scarecrowArm.rotation.z = 0.1 + Math.sin(time * 1.3) * 0.05;
+  }
+  if (animated.duck) {
+    animated.duck.position.y = 0.16 + Math.sin(time * 2.1) * 0.045;
+    animated.duck.rotation.y = -0.8 + Math.sin(time * 0.35) * 0.55;
+  }
+  for (const bf of animated.butterflies) {
+    bf.phase += dt;
+    bf.node.position.x = bf.homeX + Math.sin(bf.phase * 0.7) * 1.7;
+    bf.node.position.z = bf.homeZ + Math.cos(bf.phase * 0.53) * 1.3;
+    bf.node.position.y = 1.45 + Math.sin(bf.phase * 2.6) * 0.35;
+    bf.node.rotation.y = Math.cos(bf.phase * 0.7) * 1.2;
+    const flap = Math.sin(bf.phase * 17) * 0.85;
+    bf.wingL.rotation.z = flap;
+    bf.wingR.rotation.z = -flap;
+  }
 }

@@ -10,13 +10,14 @@
   #gameCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
   .hud { position: fixed; z-index: 10; color: #3d2b12; pointer-events: none;
     -webkit-user-select: none; user-select: none; }
-  .card { background: rgba(255, 248, 230, 0.94); border: 3px solid #8a5a2b;
-    border-radius: 14px; box-shadow: 0 4px 14px rgba(60, 35, 5, 0.35); }
+  .card { background: linear-gradient(180deg, rgba(255, 252, 240, 0.97), rgba(255, 240, 210, 0.95));
+    border: 3px solid #8a5a2b; border-radius: 16px;
+    box-shadow: 0 5px 16px rgba(60, 35, 5, 0.4), inset 0 2px 0 rgba(255,255,255,0.8); }
   #topBar { top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px;
     align-items: stretch; }
   .stat { padding: 6px 14px; text-align: center; min-width: 86px; }
   .stat .label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: #8a5a2b; }
-  .stat .value { font-size: 22px; font-weight: 800; line-height: 1.1; }
+  .stat .value { font-size: 24px; font-weight: 800; line-height: 1.1; }
   #dayCard .value { color: #b3541e; }
   #coinCard .value { color: #a97b00; }
   #energyWrap { width: 110px; height: 12px; background: #e8d9b8; border-radius: 7px;
@@ -24,7 +25,7 @@
   #energyFill { height: 100%; width: 100%; background: linear-gradient(90deg, #7bc950, #a8e063);
     transition: width 0.25s; }
   #title { top: 12px; left: 14px; padding: 8px 16px 10px; }
-  #title .name { font-size: 30px; font-weight: 900; letter-spacing: 2px; color: #b3541e;
+  #title .name { font-size: 34px; font-weight: 900; letter-spacing: 2px; color: #b3541e;
     text-shadow: 2px 2px 0 #ffe9b8; line-height: 1; }
   #title .sub { font-size: 13px; font-weight: 700; color: #6b4a1f; letter-spacing: 1px; }
   #orders { top: 12px; right: 14px; width: 218px; padding: 10px 14px; }
@@ -34,10 +35,10 @@
   #orders .order.done { color: #4d8f2f; }
   #hotbar { bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px;
     padding: 10px 12px; align-items: flex-end; }
-  .slot { width: 74px; text-align: center; padding: 6px 2px 4px; border-radius: 10px;
+  .slot { width: 80px; text-align: center; padding: 6px 2px 4px; border-radius: 10px;
     background: rgba(255,255,255,0.55); border: 3px solid transparent; position: relative; }
   .slot.selected { border-color: #e08a1e; background: #fff3d6; }
-  .slot .icon { font-size: 30px; line-height: 1.15; }
+  .slot .icon { font-size: 34px; line-height: 1.15; }
   .slot .cropName { font-size: 12px; font-weight: 800; letter-spacing: 0.5px; }
   .slot .counts { font-size: 13px; font-weight: 700; color: #6b4a1f; }
   .slot .key { position: absolute; top: 2px; left: 6px; font-size: 11px; font-weight: 800;

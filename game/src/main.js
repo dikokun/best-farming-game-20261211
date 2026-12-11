@@ -2,7 +2,7 @@
 // (till, sow, water, harvest), the day clock, weather and particles.
 import { CROPS, CROP_KEYS, buildCropMesh, growthStage, flatMaterial } from "./crops.js";
 import { buildIsland, buildPlots, buildBarn, buildMarketStall,
-  buildPondAndTrees, buildFences } from "./world.js";
+  buildPondAndTrees, buildFences, buildFarmDecor, animateDecor } from "./world.js";
 import { buildFarmer, animateFarmer } from "./farmer.js";
 import { buildChicken, buildCow, buildGoat, animateAnimals } from "./animals.js";
 import { newFarmState, rollOrders, sellEverything, tryFillOrder,
@@ -15,7 +15,7 @@ import { stageShot } from "./shots.js";
 const canvas = document.getElementById("gameCanvas");
 const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true });
 const scene = new BABYLON.Scene(engine);
-scene.clearColor = BABYLON.Color4.FromHexString("#8fd0f2ff");
+scene.clearColor = BABYLON.Color4.FromHexString("#6fc3f2ff");
 scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
 scene.fogDensity = 0.0045;
 scene.fogColor = BABYLON.Color3.FromHexString("#bfe3f5");
@@ -31,7 +31,7 @@ camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");
 const sun = new BABYLON.DirectionalLight("sun", new BABYLON.Vector3(-0.55, -1, -0.35), scene);
 sun.position = new BABYLON.Vector3(18, 26, 12);
 sun.intensity = 1.35;
-sun.diffuse = BABYLON.Color3.FromHexString("#fff1d6");
+sun.diffuse = BABYLON.Color3.FromHexString("#ffe9c4");
 const sky = new BABYLON.HemisphericLight("sky", new BABYLON.Vector3(0, 1, 0), scene);
 sky.intensity = 0.85;
 sky.diffuse = BABYLON.Color3.FromHexString("#dff2ff");
@@ -47,6 +47,7 @@ buildBarn(scene);
 buildMarketStall(scene);
 const nature = buildPondAndTrees(scene);
 buildFences(scene);
+const decor = buildFarmDecor(scene);
 const farmer = buildFarmer(scene);
 farmer.root.position.set(-1.2, 0, 2.7);
 farmer.root.rotation.y = -0.5;
@@ -445,6 +446,7 @@ scene.registerBeforeRender(() => {
   farmer.root.position.z = Math.max(-9.6, Math.min(9.8, farmer.root.position.z));
   animateFarmer(farmer, dt, moving);
   animateAnimals(animals, dt, time);
+  animateDecor(decor, dt, time);
   for (const cloud of nature.clouds) {
     cloud.position.x += dt * 0.45;
     if (cloud.position.x > 30) cloud.position.x = -30;
