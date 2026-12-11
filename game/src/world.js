@@ -501,7 +501,7 @@ export function buildFarmDecor(scene) {
     cone(scene, root, "#e2543e", x, 0.62, z, 0.62, 0.45);
     ball(scene, root, "#ffffff", x + 0.14, 0.72, z + 0.1, 0.11).castShadow = false;
   }
-  for (const [x, z] of [[4.9, 4.9], [-9.9, -4.9], [10.9, 9.3]]) {
+  for (const [x, z] of [[4.9, 4.9], [-9.9, -4.9], [9.4, 9.3]]) {
     box(scene, root, "#3a3a3a", x, 1.35, z, 0.13, 2.7, 0.13);
     ball(scene, root, "#ffe9a8", x, 2.95, z, 0.46);
     cone(scene, root, "#3a3a3a", x, 3.32, z, 0.72, 0.4);
