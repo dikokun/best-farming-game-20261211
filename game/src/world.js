@@ -499,7 +499,7 @@ export function buildFarmDecor(scene) {
     cone(scene, root, "#e2543e", x, 0.62, z, 0.62, 0.45);
     ball(scene, root, "#ffffff", x + 0.14, 0.72, z + 0.1, 0.11).castShadow = false;
   }
-  for (const [x, z] of [[4.9, 4.9], [-9.9, -4.9], [9.4, 9.3]]) {
+  for (const [x, z] of [[4.9, 4.9], [-9.9, -4.9], [8.0, 9.2]]) {
     box(scene, root, "#3a3a3a", x, 1.35, z, 0.13, 2.7, 0.13);
     ball(scene, root, "#ffe9a8", x, 2.95, z, 0.46);
     cone(scene, root, "#3a3a3a", x, 3.32, z, 0.72, 0.4);
@@ -658,14 +658,14 @@ export function buildVillage(scene) {
   icons.coop = emojiIcon(scene, "🐔", 25.5, 3.9, -3.6);
 
   // bakery with striped awning and chimney smoke stack
-  const bakery = gabledHouse(scene, root, -12.3, 1.4, 1.15, "#ffe0b8", "#8e5a2b", 3.9, 2.9, 3.3);
+  const bakery = gabledHouse(scene, root, -13.4, -0.8, 1.15, "#ffe0b8", "#8e5a2b", 3.9, 2.9, 3.3);
   box(scene, bakery, "#9aa5ad", -1.2, 4.15, -0.7, 0.55, 1.5, 0.55);
   for (let i = 0; i < 5; i++) {
     const stripe = box(scene, bakery, i % 2 ? "#fdf6e3" : "#e2543e",
       -1.35 + i * 0.68, 2.15, 2.05, 0.7, 0.1, 1.15);
     stripe.rotation.x = 0.4;
   }
-  icons.bakery = emojiIcon(scene, "🍞", -12.3, 5.1, 1.4);
+  icons.bakery = emojiIcon(scene, "🍞", -13.4, 5.1, -0.8);
 
   // dairy with milk churns
   const dairy = gabledHouse(scene, root, 13.3, -4.6, -1.1, "#e3f2fd", "#3d7ea6", 3.7, 2.8, 3.2);

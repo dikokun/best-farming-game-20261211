@@ -69,7 +69,7 @@ export function stageShot(name, ctx) {
     camera.setTarget(new BABYLON.Vector3(2.6, 0.4, -0.6));
     camera.alpha = 2.02;
     camera.beta = 1.04;
-    camera.radius = 34.5;
+    camera.radius = 36;
   } else if (name === "plot") {
     fillField(ctx);
     richState(ctx, 12, 612);
