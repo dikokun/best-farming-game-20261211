@@ -15,9 +15,9 @@ function plantAt(ctx, col, row, crop, growth, watered = true) {
 
 function fillField(ctx) {
   const plan = [
-    ["wheat", 2], ["wheat", 1.3], ["carrot", 3], ["tomato", 4], ["sunflower", 5], ["pumpkin", 6],
-    ["carrot", 1.9], ["tomato", 2.6], ["wheat", 0.7], ["pumpkin", 3.8], ["sunflower", 3.2], ["tomato", 4],
-    ["sunflower", 5], ["pumpkin", 2.2], ["carrot", 3], ["wheat", 2], ["tomato", 1.4], ["carrot", 0.95],
+    ["wheat", 2], ["corn", 4], ["carrot", 3], ["tomato", 4], ["sunflower", 5], ["pumpkin", 6],
+    ["carrot", 1.9], ["strawberry", 5], ["wheat", 0.7], ["pumpkin", 3.8], ["sunflower", 3.2], ["tomato", 4],
+    ["sunflower", 5], ["pumpkin", 2.2], ["carrot", 3], ["corn", 2.6], ["tomato", 1.4], ["strawberry", 3.4],
     ["pumpkin", 6], ["sunflower", 1.6], ["tomato", 4], ["carrot", 2.1], ["wheat", 1.25], ["pumpkin", 4.4],
   ];
   plan.forEach(([crop, growth], i) => {
@@ -31,9 +31,13 @@ function richState(ctx, day, coins) {
   s.coins = coins;
   s.energy = 82;
   s.minuteOfDay = 9 * 60 + 40;
-  s.seeds = { wheat: 12, carrot: 9, tomato: 7, sunflower: 5, pumpkin: 4 };
-  s.harvest = { wheat: 6, carrot: 4, tomato: 3, sunflower: 2, pumpkin: 1 };
-  s.produce = { egg: 4, milk: 2, cheese: 1 };
+  s.seeds = { wheat: 12, carrot: 9, tomato: 7, sunflower: 5, pumpkin: 4, corn: 6, strawberry: 5 };
+  s.harvest = { wheat: 6, carrot: 4, tomato: 3, sunflower: 2, pumpkin: 1, corn: 3, strawberry: 2 };
+  s.produce = { egg: 4, milk: 2, cheese: 1, wool: 2, bacon: 1 };
+  s.goods = { bread: 2, jam: 1, fish: 3 };
+  s.level = 7;
+  s.xp = 310;
+  s.storageCap = 100;
   s.selectedSeed = "tomato";
   s.orders = [
     { who: "Innkeeper Rosa", crop: "tomato", qty: 3, reward: 211, done: false },
@@ -55,16 +59,17 @@ export function stageShot(name, ctx) {
     const goat = ctx.addGoat();
     goat.hasProduce = true;
     for (const a of animals) a.hasProduce = true;
+    ctx.village.setTruckLoad(6);
     farmer.root.position.set(-0.6, 0, 5.9);
     farmer.root.rotation.y = -0.55;
     farmer.root.scaling.setAll(1.18);
     farmer.setTool("hoe");
     farmer.frozenSwing = 0.45;
     ctx.setToolLabel("🪓", "Hoe — E tills the soil");
-    camera.setTarget(new BABYLON.Vector3(0.6, 0.4, -0.4));
+    camera.setTarget(new BABYLON.Vector3(0.4, 0.4, -0.8));
     camera.alpha = 2.02;
-    camera.beta = 1.06;
-    camera.radius = 27;
+    camera.beta = 1.04;
+    camera.radius = 30.5;
   } else if (name === "plot") {
     fillField(ctx);
     richState(ctx, 12, 612);

@@ -146,6 +146,13 @@ export function animateAnimals(animals, dt, time) {
       a.head.rotation.x = 0.18 + Math.sin(a.phase * 0.7) * 0.16;
       if (a.tail) a.tail.rotation.z = Math.sin(time * 2.4) * 0.45;
       a.root.position.y = Math.sin(a.phase * 1.4) * 0.015;
+    } else if (a.kind === "pig") {
+      a.head.rotation.x = 0.35 + Math.sin(a.phase * 1.8) * 0.2;
+      a.root.position.y = Math.abs(Math.sin(a.phase * 3.2)) * 0.04;
+      a.root.rotation.y = 0.6 + Math.sin(a.phase * 0.4) * 0.6;
+    } else if (a.kind === "sheep") {
+      a.head.rotation.x = 0.42 + Math.sin(a.phase * 0.9) * 0.25;
+      a.root.position.y = Math.sin(a.phase * 1.7) * 0.02;
     } else if (a.kind === "goat") {
       const hop = Math.max(0, Math.sin(a.phase * 1.6)) ** 4;
       a.root.position.y = hop * 0.34;
@@ -154,4 +161,64 @@ export function animateAnimals(animals, dt, time) {
     }
     if (a.egg) a.egg.setEnabled(a.hasProduce);
   }
+}
+
+export function buildPig(scene, x, z) {
+  const root = new BABYLON.TransformNode("pig", scene);
+  root.position.set(x, 0, z);
+  root.rotation.y = 0.6;
+  const body = ball(scene, root, "#f4a7b9", 0, 0.62, 0, 1.05, 0.85);
+  body.scaling.z = 1.25;
+  const head = new BABYLON.TransformNode("pigHead", scene);
+  head.position.set(0, 0.72, 0.72);
+  head.parent = root;
+  ball(scene, head, "#f4a7b9", 0, 0, 0, 0.58);
+  const snout = BABYLON.MeshBuilder.CreateCylinder("snout",
+    { diameter: 0.34, height: 0.2, tessellation: 12 }, scene);
+  snout.position.set(0, -0.05, 0.32);
+  snout.rotation.x = Math.PI / 2;
+  snout.material = flatMaterial(scene, "#e87f9c");
+  snout.parent = head;
+  for (const sx of [-0.13, 0.13]) {
+    ball(scene, head, "#2b1c0e", sx, 0.14, 0.24, 0.09);
+    const ear = box(scene, head, "#e87f9c", sx * 1.9, 0.3, -0.05, 0.22, 0.3, 0.08);
+    ear.rotation.z = sx > 0 ? -0.5 : 0.5;
+  }
+  for (const [lx, lz] of [[-0.3, 0.42], [0.3, 0.42], [-0.3, -0.42], [0.3, -0.42]]) {
+    box(scene, root, "#f4a7b9", lx, 0.2, lz, 0.24, 0.42, 0.24);
+  }
+  const tail = BABYLON.MeshBuilder.CreateTorus("pigTail",
+    { diameter: 0.3, thickness: 0.07, tessellation: 10 }, scene);
+  tail.position.set(0, 0.85, -0.72);
+  tail.material = flatMaterial(scene, "#e87f9c");
+  tail.parent = root;
+  return { kind: "pig", root, head, tail, egg: null, home: { x, z }, phase: 1.2,
+    target: null, hasProduce: false, produceIcon: "🥓", produceName: "Bacon", producePrice: 48 };
+}
+
+export function buildSheep(scene, x, z) {
+  const root = new BABYLON.TransformNode("sheep", scene);
+  root.position.set(x, 0, z);
+  root.rotation.y = -0.9;
+  ball(scene, root, "#ffffff", 0, 0.78, 0, 1.15, 0.88);
+  ball(scene, root, "#f7f2e4", -0.4, 0.95, 0.3, 0.72, 0.85);
+  ball(scene, root, "#f7f2e4", 0.42, 0.92, -0.28, 0.68, 0.85);
+  ball(scene, root, "#ffffff", 0.1, 1.18, 0.05, 0.66, 0.8);
+  const head = new BABYLON.TransformNode("sheepHead", scene);
+  head.position.set(0, 0.92, 0.78);
+  head.parent = root;
+  box(scene, head, "#4a4a52", 0, 0, 0, 0.42, 0.48, 0.55);
+  ball(scene, head, "#ffffff", 0, 0.32, -0.05, 0.44, 0.75);
+  for (const sx of [-0.13, 0.13]) {
+    ball(scene, head, "#ffffff", sx, 0.08, 0.28, 0.11);
+    const ear = box(scene, head, "#4a4a52", sx * 2.6, 0.12, 0, 0.3, 0.1, 0.16);
+    ear.rotation.z = sx > 0 ? -0.45 : 0.45;
+  }
+  for (const [lx, lz] of [[-0.32, 0.4], [0.32, 0.4], [-0.32, -0.4], [0.32, -0.4]]) {
+    box(scene, root, "#4a4a52", lx, 0.24, lz, 0.18, 0.5, 0.18);
+  }
+  const wool = ball(scene, root, "#ffffff", 0.85, 0.34, 0.55, 0.55, 0.85);
+  wool.setEnabled(false);
+  return { kind: "sheep", root, head, tail: null, egg: wool, home: { x, z }, phase: 3.7,
+    target: null, hasProduce: false, produceIcon: "🧶", produceName: "Wool", producePrice: 34 };
 }

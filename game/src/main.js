@@ -2,13 +2,16 @@
 // (till, sow, water, harvest), the day clock, weather and particles.
 import { CROPS, CROP_KEYS, buildCropMesh, growthStage, flatMaterial } from "./crops.js";
 import { buildIsland, buildPlots, buildBarn, buildMarketStall,
-  buildPondAndTrees, buildFences, buildFarmDecor, animateDecor } from "./world.js";
+  buildPondAndTrees, buildFences, buildFarmDecor, animateDecor,
+  buildVillage, animateIcons } from "./world.js";
 import { buildFarmer, animateFarmer } from "./farmer.js";
-import { buildChicken, buildCow, buildGoat, animateAnimals } from "./animals.js";
+import { buildChicken, buildCow, buildGoat, buildPig, buildSheep,
+  animateAnimals } from "./animals.js";
 import { newFarmState, rollOrders, sellEverything, tryFillOrder,
-  harvestValue, seasonOf } from "./economy.js";
+  harvestValue, seasonOf, gainXp, startCraft, collectCraft,
+  storageUsed, BUILDING_NAMES } from "./economy.js";
 import { buildHotbar, refreshHud, showToast, setToolLabel,
-  toggleShop, shopIsOpen } from "./hud.js";
+  toggleShop, shopIsOpen, toggleProduction, productionIsOpen } from "./hud.js";
 import { initAudio, sfx } from "./audio.js";
 import { stageShot } from "./shots.js";
 
@@ -48,6 +51,13 @@ buildMarketStall(scene);
 const nature = buildPondAndTrees(scene);
 buildFences(scene);
 const decor = buildFarmDecor(scene);
+const village = buildVillage(scene);
+const BUILDINGS = [
+  { id: "bakery", x: -12.3, z: 1.4 },
+  { id: "dairy", x: 12.7, z: -3.4 },
+  { id: "jamKitchen", x: -4.9, z: -8.3 },
+  { id: "loom", x: 1.8, z: -8.6 },
+];
 const farmer = buildFarmer(scene);
 farmer.root.position.set(-1.2, 0, 2.7);
 farmer.root.rotation.y = -0.5;
@@ -55,6 +65,7 @@ farmer.setTool("hoe");
 const animals = [
   buildChicken(scene, 8.2, 7.6), buildChicken(scene, 9.6, 8.6),
   buildChicken(scene, 7.4, 9.0), buildCow(scene, 10.2, 8.4),
+  buildPig(scene, -8.4, -6.0), buildSheep(scene, 12.0, 1.8),
 ];
 let goat = null;
 
@@ -219,10 +230,16 @@ function workOnePlot(plot) {
     burst(plot.x, 0.4, plot.z, "#a8e063", 10, 1.6, 0.1);
     sfx.plant();
   } else if (growthStage(plot) >= 3) {
+    if (storageUsed(state) >= state.storageCap) {
+      showToast("🏚️ Storage full — sell with M or buy a bigger barn");
+      sfx.error();
+      return false;
+    }
     if (!spendEnergy(3)) return false;
     const key = plot.crop;
     state.harvest[key]++;
     state.totalHarvested++;
+    if (gainXp(state, 4)) showToast(`⭐ Level ${state.level}! The farm grows`);
     plot.crop = null;
     plot.growth = 0;
     plot.watered = false;
@@ -231,13 +248,8 @@ function workOnePlot(plot) {
     burst(plot.x, 0.9, plot.z, "#ffd93d", 22, 3.0, 0.13, -3);
     floatLabel(pos, `${CROPS[key].icon} +1`);
     sfx.harvest();
-    for (const order of state.orders) {
-      if (tryFillOrder(state, order)) {
-        showToast(`📋 ${order.who} paid 🪙${order.reward} for the order!`);
-        floatLabel(new BABYLON.Vector3(plot.x, 1.6, plot.z), `🪙 +${order.reward}`, "#a97b00");
-        sfx.order();
-      }
-    }
+    const ready = state.orders.find((o) => !o.done && state.harvest[o.crop] >= o.qty);
+    if (ready) showToast(`🚚 Truck order ready: ${ready.qty} ${CROPS[ready.crop].name} — load it at the truck`);
   } else if (!plot.watered) {
     if (!spendEnergy(2)) return false;
     plot.watered = true;
@@ -262,7 +274,8 @@ function collectProduce() {
       animal.root.position.z - farmer.root.position.z);
     if (d < 3.2) {
       animal.hasProduce = false;
-      const key = animal.kind === "chicken" ? "egg" : animal.kind === "cow" ? "milk" : "cheese";
+      const key = { chicken: "egg", cow: "milk", goat: "cheese",
+        pig: "bacon", sheep: "wool" }[animal.kind];
       state.produce[key]++;
       floatLabel(animal.root.position.add(new BABYLON.Vector3(0, 1.4, 0)),
         `${animal.produceIcon} +1`);
@@ -329,18 +342,179 @@ function advanceDay() {
   refreshHud(state);
 }
 
+// ---- the delivery truck: arrives, loads order by order, leaves full ---------
+const truckState = { phase: "parked", timer: 0, loaded: 0, paid: 0 };
+village.truck.position.set(11.6, 0, 5.9);
+village.truck.rotation.y = Math.PI / 2;
+village.setTruckLoad(0);
+
+function nearTruck() {
+  return truckState.phase === "parked" &&
+    Math.hypot(village.truck.position.x - farmer.root.position.x,
+      village.truck.position.z - farmer.root.position.z) < 4.6;
+}
+
+function loadTruck() {
+  const order = state.orders.find((o) => !o.done && state.harvest[o.crop] >= o.qty);
+  if (!order) {
+    const next = state.orders.find((o) => !o.done);
+    showToast(next
+      ? `🚚 Truck waits for ${next.qty} ${CROPS[next.crop].name} (${state.harvest[next.crop]}/${next.qty})`
+      : "🚚 Truck is full and ready to roll");
+    sfx.error();
+    return;
+  }
+  state.harvest[order.crop] -= order.qty;
+  order.done = true;
+  truckState.loaded++;
+  truckState.paid += order.reward;
+  village.setTruckLoad(truckState.loaded * 3);
+  burst(village.truck.position.x, 2.6, village.truck.position.z, "#ffd93d", 18, 2.4, 0.12, -3);
+  floatLabel(village.truck.position.add(new BABYLON.Vector3(0, 3.4, 0)),
+    `${CROPS[order.crop].icon} loaded!`);
+  sfx.harvest();
+  if (state.orders.every((o) => o.done)) {
+    showToast("🚚 Truck full! Off to market it goes…");
+    truckState.phase = "leaving";
+    truckState.timer = 0;
+  } else {
+    showToast(`🚚 Loaded ${order.qty} ${CROPS[order.crop].name} — ${state.orders.filter((o) => !o.done).length} order(s) to go`);
+  }
+  refreshHud(state);
+}
+
+function updateTruck(dt) {
+  const truck = village.truck;
+  if (truckState.phase === "leaving") {
+    truckState.timer += dt;
+    if (truckState.timer > 0.9) {
+      truck.position.x += dt * 7.5;
+      truck.position.y = Math.abs(Math.sin(truckState.timer * 14)) * 0.05;
+      if (truck.position.x > 34) {
+        state.coins += truckState.paid;
+        state.totalEarned += truckState.paid;
+        if (gainXp(state, 20)) showToast(`⭐ Level ${state.level}! The farm grows`);
+        showToast(`🪙 Truck sold everything for ${truckState.paid} coins!`);
+        sfx.coin();
+        truckState.paid = 0;
+        truckState.loaded = 0;
+        village.setTruckLoad(0);
+        truckState.phase = "gone";
+        truckState.timer = 0;
+        rollOrders(state);
+        refreshHud(state);
+      }
+    }
+  } else if (truckState.phase === "gone") {
+    truckState.timer += dt;
+    if (truckState.timer > 14) {
+      truck.position.set(-34, 0, 5.9);
+      truck.rotation.y = Math.PI / 2;
+      truckState.phase = "arriving";
+      showToast("🚚 A truck is coming for the next orders!");
+    }
+  } else if (truckState.phase === "arriving") {
+    truck.position.x += dt * 7.5;
+    truck.position.y = Math.abs(Math.sin(performance.now() / 70)) * 0.05;
+    if (truck.position.x >= 11.6) {
+      truck.position.x = 11.6;
+      truck.position.y = 0;
+      truckState.phase = "parked";
+      showToast("🚚 Truck parked — load the orders with E");
+      sfx.buy();
+    }
+  }
+  village.icons.truck.position.set(truck.position.x, 4.6, truck.position.z);
+  village.icons.truck.setEnabled(truckState.phase === "parked");
+}
+
+// ---- production buildings and fishing ---------------------------------------
+function nearestBuilding(maxDist = 4.6) {
+  for (const b of BUILDINGS) {
+    if (Math.hypot(b.x - farmer.root.position.x, b.z - farmer.root.position.z) < maxDist) {
+      return b.id;
+    }
+  }
+  return null;
+}
+
+function craftAt(building, recipe) {
+  if (startCraft(state, building, recipe)) {
+    showToast(`${recipe.icon} ${recipe.name} cooking at the ${BUILDING_NAMES[building]}…`);
+    sfx.plant();
+  } else {
+    sfx.error();
+  }
+  refreshHud(state);
+}
+
+function collectAt(building) {
+  const recipe = collectCraft(state, building);
+  if (recipe) {
+    showToast(`${recipe.icon} ${recipe.name} ready — sell with M for 🪙${recipe.price}`);
+    if (gainXp(state, recipe.xp)) showToast(`⭐ Level ${state.level}! The farm grows`);
+    sfx.harvest();
+  }
+  refreshHud(state);
+}
+
+function nearPond() {
+  return Math.hypot(-10.6 - farmer.root.position.x, 6.4 - farmer.root.position.z) < 4.4;
+}
+
+let fishing = false;
+function fishAtPond() {
+  if (fishing) return;
+  if (!spendEnergy(3)) return;
+  fishing = true;
+  farmer.setTool("basket");
+  setToolLabel("🎣", "Fishing — wait for the splash…");
+  faceToward(-10.6, 6.4);
+  farmer.swing = 1;
+  showToast("🎣 Cast the line…");
+  setTimeout(() => {
+    fishing = false;
+    const caught = Math.random() < 0.78;
+    if (caught) {
+      state.goods.fish = (state.goods.fish ?? 0) + 1;
+      floatLabel(new BABYLON.Vector3(-10.6, 1.2, 6.4), "🐟 +1");
+      burst(-10.6, 0.5, 6.4, "#7ec8e3", 20, 2.2, 0.1, -6);
+      showToast("🐟 Caught a fish! Sells for 🪙38");
+      if (gainXp(state, 5)) showToast(`⭐ Level ${state.level}! The farm grows`);
+      sfx.harvest();
+    } else {
+      showToast("🎣 It slipped away… try again");
+      sfx.error();
+    }
+    refreshHud(state);
+  }, 1600 + Math.random() * 1400);
+}
+
 // ---- input ------------------------------------------------------------------
 window.addEventListener("keydown", (e) => {
   keys[e.key.toLowerCase()] = true;
   if (!started) return;
   const num = parseInt(e.key, 10);
-  if (num >= 1 && num <= 5) {
+  if (num >= 1 && num <= 7) {
     state.selectedSeed = CROP_KEYS[num - 1];
     showToast(`${CROPS[state.selectedSeed].icon} ${CROPS[state.selectedSeed].name} seeds selected`);
     refreshHud(state);
   }
+  if (e.key === "Escape") {
+    toggleProduction(state, "bakery", craftAt, collectAt, false);
+    toggleShop(state, buyItem, false);
+  }
   if (e.key.toLowerCase() === "e" || e.key === " ") {
-    if (!collectProduce()) workPlot(nearestPlot());
+    const building = nearestBuilding();
+    if (nearTruck()) {
+      loadTruck();
+    } else if (building) {
+      toggleProduction(state, building, craftAt, collectAt, true);
+    } else if (nearPond()) {
+      fishAtPond();
+    } else if (!collectProduce()) {
+      workPlot(nearestPlot());
+    }
   }
   if (e.key.toLowerCase() === "b") toggleShop(state, buyItem);
   if (e.key.toLowerCase() === "m") sellAtMarket();
@@ -349,7 +523,7 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
 
 canvas.addEventListener("pointerdown", (e) => {
-  if (!started || shopIsOpen()) return;
+  if (!started || shopIsOpen() || productionIsOpen()) return;
   const pick = scene.pick(e.clientX, e.clientY);
   if (!pick.hit) return;
   const plot = plots.find((p) => p.soil === pick.pickedMesh);
@@ -408,7 +582,7 @@ scene.registerBeforeRender(() => {
   const time = now / 1000;
 
   let mx = 0, mz = 0;
-  if (started && !shopIsOpen()) {
+  if (started && !shopIsOpen() && !productionIsOpen()) {
     let fwd = 0, side = 0;
     if (keys["w"] || keys["arrowup"]) fwd += 1;
     if (keys["s"] || keys["arrowdown"]) fwd -= 1;
@@ -447,6 +621,8 @@ scene.registerBeforeRender(() => {
   animateFarmer(farmer, dt, moving);
   animateAnimals(animals, dt, time);
   animateDecor(decor, dt, time);
+  animateIcons(village.icons, time);
+  if (started) updateTruck(dt);
   for (const cloud of nature.clouds) {
     cloud.position.x += dt * 0.45;
     if (cloud.position.x > 30) cloud.position.x = -30;
@@ -497,6 +673,7 @@ if (shotMode) {
   stageShot(shotMode, {
     scene, camera, state, plots, farmer, animals, refreshPlotMesh, refreshHud,
     setToolLabel, toggleShop, buyItem, sun, sprinkler,
+    village,
     addGoat: () => {
       if (!goat) { goat = buildGoat(scene, 6.4, 9.2); animals.push(goat); }
       return goat;

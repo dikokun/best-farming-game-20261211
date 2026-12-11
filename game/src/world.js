@@ -533,3 +533,230 @@ export function animateDecor(animated, dt, time) {
     bf.wingR.rotation.z = -flap;
   }
 }
+
+// ---- production village: farmhouse, coop, bakery, dairy, jam kitchen, loom,
+// ---- delivery truck, dirt roads, golden wheat field and floating ready icons.
+export function emojiIcon(scene, emoji, x, y, z, size = 1.15) {
+  const tex = new BABYLON.DynamicTexture("icon" + emoji, { width: 160, height: 160 }, scene, true);
+  const ctx = tex.getContext();
+  ctx.clearRect(0, 0, 160, 160);
+  ctx.beginPath();
+  ctx.arc(80, 80, 72, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,248,230,0.95)";
+  ctx.fill();
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = "#8a5a2b";
+  ctx.stroke();
+  ctx.font = "92px serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(emoji, 80, 86);
+  tex.update();
+  tex.hasAlpha = true;
+  const mat = new BABYLON.StandardMaterial("iconMat" + emoji, scene);
+  mat.diffuseTexture = tex;
+  mat.emissiveColor = new BABYLON.Color3(1, 1, 1);
+  mat.disableLighting = true;
+  mat.useAlphaFromDiffuseTexture = true;
+  const plane = BABYLON.MeshBuilder.CreatePlane("readyIcon",
+    { width: size, height: size }, scene);
+  plane.position.set(x, y, z);
+  plane.material = mat;
+  plane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
+  return plane;
+}
+
+function gabledHouse(scene, root, x, z, ry, wallHex, roofHex, w, h, d, doorHex = "#7a4a24") {
+  const house = new BABYLON.TransformNode("house", scene);
+  house.position.set(x, 0, z);
+  house.rotation.y = ry;
+  house.parent = root;
+  box(scene, house, wallHex, 0, h / 2, 0, w, h, d);
+  const roofL = box(scene, house, roofHex, -w * 0.27, h + w * 0.21, 0, w * 0.68, 0.22, d + 0.7);
+  roofL.rotation.z = 0.62;
+  const roofR = box(scene, house, roofHex, w * 0.27, h + w * 0.21, 0, w * 0.68, 0.22, d + 0.7);
+  roofR.rotation.z = -0.62;
+  box(scene, house, doorHex, 0, h * 0.32, d / 2 + 0.04, w * 0.24, h * 0.64, 0.09);
+  for (const sx of [-w * 0.32, w * 0.32]) {
+    box(scene, house, "#fdf6e3", sx, h * 0.62, d / 2 + 0.04, w * 0.2, h * 0.3, 0.07);
+    box(scene, house, "#7ec8e3", sx, h * 0.62, d / 2 + 0.08, w * 0.15, h * 0.24, 0.05);
+  }
+  return house;
+}
+
+export function buildVillage(scene) {
+  const root = new BABYLON.TransformNode("village", scene);
+  const icons = {};
+
+  // dirt roads: main street east-west, lane north to the barn
+  const road = (x, z, w, d) => {
+    const r = box(scene, root, "#dcbd8a", x, 0.03, z, w, 0.06, d);
+    r.castShadow = false;
+    return r;
+  };
+  road(1.5, 6.1, 25, 2.1);
+  road(6.3, -0.5, 2.0, 13.5);
+  road(-8.6, 1.2, 1.9, 10.5);
+  for (let i = 0; i < 22; i++) {
+    const x = -10.5 + i * 1.15;
+    ball(scene, root, "#cbb27e", x, 0.09, 6.1 + Math.sin(i * 2.3) * 0.7, 0.34, 0.4)
+      .castShadow = false;
+  }
+
+  // farmhouse with chimney and porch
+  const farmhouse = gabledHouse(scene, root, -11.6, -6.6, 0.45, "#fff3d6", "#c0392b", 4.6, 3.1, 3.8);
+  box(scene, farmhouse, "#9aa5ad", 1.5, 4.5, -0.8, 0.62, 1.7, 0.62);
+  box(scene, farmhouse, "#a06a35", 0, 0.14, 2.6, 3.6, 0.28, 1.5);
+  for (const sx of [-1.6, 1.6]) box(scene, farmhouse, "#8a5a2b", sx, 1.05, 3.25, 0.15, 2.1, 0.15);
+  const porchRoof = box(scene, farmhouse, "#c0392b", 0, 2.25, 2.7, 3.9, 0.16, 1.8);
+  porchRoof.rotation.x = 0.18;
+  icons.farmhouse = emojiIcon(scene, "🏠", -11.6, 5.6, -6.6);
+
+  // chicken coop with ramp
+  const coop = gabledHouse(scene, root, 11.9, 9.3, -0.5, "#e8b93a", "#b3541e", 2.6, 1.9, 2.2);
+  const ramp = box(scene, coop, "#a06a35", 0, 0.45, 1.9, 0.85, 0.1, 1.9);
+  ramp.rotation.x = 0.42;
+  icons.coop = emojiIcon(scene, "🐔", 11.9, 3.9, 9.3);
+
+  // bakery with striped awning and chimney smoke stack
+  const bakery = gabledHouse(scene, root, -12.3, 1.4, 1.15, "#ffe0b8", "#8e5a2b", 3.9, 2.9, 3.3);
+  box(scene, bakery, "#9aa5ad", -1.2, 4.15, -0.7, 0.55, 1.5, 0.55);
+  for (let i = 0; i < 5; i++) {
+    const stripe = box(scene, bakery, i % 2 ? "#fdf6e3" : "#e2543e",
+      -1.35 + i * 0.68, 2.15, 2.05, 0.7, 0.1, 1.15);
+    stripe.rotation.x = 0.4;
+  }
+  icons.bakery = emojiIcon(scene, "🍞", -12.3, 5.1, 1.4);
+
+  // dairy with milk churns
+  const dairy = gabledHouse(scene, root, 12.7, -3.4, -1.1, "#e3f2fd", "#3d7ea6", 3.7, 2.8, 3.2);
+  for (const [x, z] of [[-2.3, 1.6], [-2.3, 0.6], [-2.3, -0.4]]) {
+    const churn = BABYLON.MeshBuilder.CreateCylinder("churn",
+      { diameterTop: 0.5, diameterBottom: 0.66, height: 1.05, tessellation: 12 }, scene);
+    churn.position.set(x, 0.53, z);
+    churn.material = flatMaterial(scene, "#cfd8dc");
+    churn.parent = dairy; churn.castShadow = true;
+  }
+  icons.dairy = emojiIcon(scene, "🥛", 12.7, 4.9, -3.4);
+
+  // jam kitchen, berry-red roof
+  const jam = gabledHouse(scene, root, -4.9, -8.3, 0.12, "#ffe3ec", "#c2185b", 3.6, 2.7, 3.1);
+  for (let i = 0; i < 3; i++) {
+    const jar = BABYLON.MeshBuilder.CreateCylinder("jamJar",
+      { diameter: 0.42, height: 0.58, tessellation: 10 }, scene);
+    jar.position.set(2.15, 0.3, -0.8 + i * 0.8);
+    jar.material = flatMaterial(scene, "#ff3b5c");
+    jar.parent = jam; jar.castShadow = true;
+  }
+  icons.jamKitchen = emojiIcon(scene, "🍓", -4.9, 4.8, -8.3);
+
+  // loom shed with yarn balls
+  const loom = gabledHouse(scene, root, 1.8, -8.6, -0.08, "#ede0f5", "#6a4a9e", 3.5, 2.6, 3.0);
+  for (const [x, z, hex] of [[2.1, 0.7, "#ff9ecb"], [2.1, -0.1, "#7ec8f7"], [2.1, -0.9, "#ffd93d"]]) {
+    ball(scene, loom, hex, x, 0.36, z, 0.68);
+  }
+  icons.loom = emojiIcon(scene, "🧶", 1.8, 4.6, -8.6);
+
+  // delivery truck by the market stall
+  const truck = new BABYLON.TransformNode("deliveryTruck", scene);
+  truck.position.set(11.6, 0, 5.9);
+  truck.rotation.y = Math.PI / 2;
+  truck.parent = root;
+  box(scene, truck, "#e8a13a", 0, 1.25, -0.9, 2.0, 1.9, 3.1);
+  box(scene, truck, "#fdf6e3", 0, 1.32, -0.9, 2.06, 1.15, 3.16);
+  box(scene, truck, "#c0392b", 0, 0.95, 1.55, 1.9, 1.35, 1.7);
+  box(scene, truck, "#7ec8e3", 0, 1.32, 2.18, 1.6, 0.62, 0.5);
+  box(scene, truck, "#5a3d16", 0, 0.42, 2.42, 1.95, 0.3, 0.18);
+  for (const [x, z] of [[-0.95, 1.55], [0.95, 1.55], [-0.95, -1.6], [0.95, -1.6]]) {
+    const wheel = BABYLON.MeshBuilder.CreateCylinder("truckWheel",
+      { diameter: 0.85, height: 0.3, tessellation: 14 }, scene);
+    wheel.position.set(x, 0.43, z);
+    wheel.rotation.z = Math.PI / 2;
+    wheel.material = flatMaterial(scene, "#2b2b3a");
+    wheel.parent = truck; wheel.castShadow = true;
+    const hub = BABYLON.MeshBuilder.CreateCylinder("truckHub",
+      { diameter: 0.36, height: 0.34, tessellation: 10 }, scene);
+    hub.position.set(x, 0.43, z);
+    hub.rotation.z = Math.PI / 2;
+    hub.material = flatMaterial(scene, "#cfd8dc");
+    hub.parent = truck;
+  }
+  // crates that appear in the bed as orders are loaded
+  const truckCrates = [];
+  const crateSpots = [
+    [-0.5, -1.9], [0.5, -1.9], [-0.5, -1.05], [0.5, -1.05], [-0.5, -0.2], [0.5, -0.2],
+    [-0.5, -1.5], [0.5, -1.5], [0, -0.65],
+  ];
+  const crateGoods = ["#ef7d1a", "#e23b2e", "#ffc61a", "#7bc950", "#ff3b5c",
+    "#f07f2e", "#ffd93d", "#e8c84a", "#ff9ecb"];
+  crateSpots.forEach(([x, z], i) => {
+    const crate = new BABYLON.TransformNode("truckCrate", scene);
+    crate.position.set(x, i < 6 ? 2.42 : 3.18, z);
+    crate.parent = truck;
+    box(scene, crate, "#b07a3f", 0, 0, 0, 0.88, 0.62, 0.78);
+    ball(scene, crate, crateGoods[i], -0.2, 0.42, 0.1, 0.36);
+    ball(scene, crate, crateGoods[(i + 3) % crateGoods.length], 0.22, 0.42, -0.12, 0.34);
+    crate.setEnabled(false);
+    truckCrates.push(crate);
+  });
+  icons.truck = emojiIcon(scene, "🚚", 11.6, 4.6, 5.9);
+
+  // golden wheat field, north-west corner
+  let seed = 97;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 90; i++) {
+    const x = -13.6 + rand() * 4.6;
+    const z = -9.6 + rand() * 2.6;
+    const stalkMesh = BABYLON.MeshBuilder.CreateCylinder("wheatStalk",
+      { diameterTop: 0.03, diameterBottom: 0.06, height: 1.25, tessellation: 5 }, scene);
+    stalkMesh.position.set(x, 0.62, z);
+    stalkMesh.rotation.z = (rand() - 0.5) * 0.24;
+    stalkMesh.material = flatMaterial(scene, "#e8c84a");
+    stalkMesh.parent = root;
+    cone(scene, root, "#f0d060", x, 1.42, z, 0.24, 0.55).castShadow = false;
+  }
+
+  // pig pen and sheep pen fences with mud and hay
+  const pen = (cx, cz, w, d, groundHex) => {
+    const g = box(scene, root, groundHex, cx, 0.05, cz, w, 0.1, d);
+    g.castShadow = false;
+    const posts = [];
+    for (let x = cx - w / 2; x <= cx + w / 2 + 0.01; x += 1.15) {
+      posts.push([x, cz - d / 2], [x, cz + d / 2]);
+    }
+    for (let z = cz - d / 2 + 1.15; z < cz + d / 2; z += 1.15) {
+      posts.push([cx - w / 2, z], [cx + w / 2, z]);
+    }
+    for (const [x, z] of posts) box(scene, root, "#a06a35", x, 0.4, z, 0.14, 0.8, 0.14);
+    for (const y of [0.34, 0.62]) {
+      box(scene, root, "#b07a3f", cx, y, cz - d / 2, w, 0.11, 0.08);
+      box(scene, root, "#b07a3f", cx, y, cz + d / 2, w, 0.11, 0.08);
+      box(scene, root, "#b07a3f", cx - w / 2, y, cz, 0.08, 0.11, d);
+      box(scene, root, "#b07a3f", cx + w / 2, y, cz, 0.08, 0.11, d);
+    }
+  };
+  pen(-8.2, -6.2, 4.6, 3.4, "#8a6a4a");
+  pen(12.1, 1.9, 4.2, 3.6, "#a8d97a");
+  const mud = BABYLON.MeshBuilder.CreateCylinder("mudPuddle",
+    { diameter: 2.2, height: 0.08, tessellation: 16 }, scene);
+  mud.position.set(-8.6, 0.12, -6.4);
+  mud.material = flatMaterial(scene, "#6b4a2f");
+  mud.parent = root;
+  const hayPile = ball(scene, root, "#e8c84a", 12.9, 0.42, 2.9, 1.25, 0.62);
+  hayPile.castShadow = true;
+
+  return { root, icons, truck, truckCrates,
+    setTruckLoad(count) {
+      truckCrates.forEach((crate, i) => crate.setEnabled(i < count));
+    } };
+}
+
+export function animateIcons(icons, time) {
+  let i = 0;
+  for (const icon of Object.values(icons)) {
+    icon.position.y += Math.sin(time * 2.2 + i * 1.3) * 0.0016;
+    const s = 1 + Math.sin(time * 2.2 + i * 1.3) * 0.045;
+    icon.scaling.set(s, s, 1);
+    i++;
+  }
+}

@@ -7,6 +7,8 @@ export const CROPS = {
   tomato:    { name: "Tomato",    icon: "🍅", seedCost: 14, sellPrice: 44, growDays: 4, color: "#e23b2e", leaf: "#3e8f35" },
   sunflower: { name: "Sunflower", icon: "🌻", seedCost: 20, sellPrice: 68, growDays: 5, color: "#ffc61a", leaf: "#5da244" },
   pumpkin:   { name: "Pumpkin",   icon: "🎃", seedCost: 30, sellPrice: 110, growDays: 6, color: "#ef7d1a", leaf: "#4d8f2f" },
+  corn:      { name: "Corn",      icon: "🌽", seedCost: 16, sellPrice: 52, growDays: 4, color: "#ffd93d", leaf: "#4d9f3a" },
+  strawberry:{ name: "Strawberry",icon: "🍓", seedCost: 24, sellPrice: 84, growDays: 5, color: "#ff3b5c", leaf: "#3e8f35" },
 };
 export const CROP_KEYS = Object.keys(CROPS);
 
@@ -84,6 +86,17 @@ export function buildCropMesh(scene, cropKey, stage) {
         face.material = flatMaterial(scene, crop.color);
         face.parent = root; face.castShadow = true;
         ball(scene, root, "#7a4a16", x, h + 0.24, z + 0.07, 0.3, 0.55);
+      } else if (cropKey === "corn") {
+        const cob = BABYLON.MeshBuilder.CreateCylinder("cob",
+          { diameterTop: 0.16, diameterBottom: 0.24, height: 0.62, tessellation: 9 }, scene);
+        cob.position.set(x + 0.14, h * 0.78, z + 0.08);
+        cob.rotation.z = -0.35;
+        cob.material = flatMaterial(scene, crop.color);
+        cob.parent = root; cob.castShadow = true;
+      } else if (cropKey === "strawberry") {
+        ball(scene, root, crop.color, x + 0.18, h * 0.55, z + 0.12, 0.3, 1.15);
+        ball(scene, root, crop.color, x - 0.16, h * 0.42, z - 0.1, 0.26, 1.15);
+        ball(scene, root, "#ffffff", x + 0.05, h * 0.72, z - 0.14, 0.18);
       } else if (cropKey === "carrot") {
         cone(scene, root, crop.color, x, 0.16, z, 0.3, 0.42);
       } else if (cropKey === "pumpkin") {

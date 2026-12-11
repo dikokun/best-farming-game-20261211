@@ -13,9 +13,9 @@
   .card { background: linear-gradient(180deg, rgba(255, 252, 240, 0.97), rgba(255, 240, 210, 0.95));
     border: 3px solid #8a5a2b; border-radius: 16px;
     box-shadow: 0 5px 16px rgba(60, 35, 5, 0.4), inset 0 2px 0 rgba(255,255,255,0.8); }
-  #topBar { top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px;
+  #topBar { top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px;
     align-items: stretch; }
-  .stat { padding: 6px 14px; text-align: center; min-width: 86px; }
+  .stat { padding: 5px 10px; text-align: center; min-width: 72px; }
   .stat .label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: #8a5a2b; }
   .stat .value { font-size: 24px; font-weight: 800; line-height: 1.1; }
   #dayCard .value { color: #b3541e; }
@@ -24,18 +24,27 @@
     margin: 4px auto 2px; overflow: hidden; border: 2px solid #8a5a2b; }
   #energyFill { height: 100%; width: 100%; background: linear-gradient(90deg, #7bc950, #a8e063);
     transition: width 0.25s; }
+  #xpWrap { width: 86px; height: 10px; background: #e8d9b8; border-radius: 6px;
+    margin: 3px auto 2px; overflow: hidden; border: 2px solid #8a5a2b; }
+  #xpFill { height: 100%; width: 0%; background: linear-gradient(90deg, #f0a51a, #ffd93d);
+    transition: width 0.25s; }
+  #levelValue { color: #b3541e; }
+  #production { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 500px;
+    padding: 18px 22px; pointer-events: auto; display: none; z-index: 12; }
+  #production h2 { margin: 0 0 4px; font-size: 26px; color: #b3541e; letter-spacing: 1px; }
+  #production .shopSub { font-size: 14px; font-weight: 700; color: #6b4a1f; margin-bottom: 10px; }
   #title { top: 12px; left: 14px; padding: 8px 16px 10px; }
   #title .name { font-size: 34px; font-weight: 900; letter-spacing: 2px; color: #b3541e;
     text-shadow: 2px 2px 0 #ffe9b8; line-height: 1; }
   #title .sub { font-size: 13px; font-weight: 700; color: #6b4a1f; letter-spacing: 1px; }
-  #orders { top: 12px; right: 14px; width: 218px; padding: 10px 14px; }
+  #orders { top: 108px; right: 14px; width: 218px; padding: 10px 14px; }
   #orders h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: 1px; color: #8a5a2b; }
   #orders .order { font-size: 15px; font-weight: 700; padding: 4px 0;
     border-top: 2px dashed #d9c08a; display: flex; justify-content: space-between; }
   #orders .order.done { color: #4d8f2f; }
   #hotbar { bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px;
     padding: 10px 12px; align-items: flex-end; }
-  .slot { width: 80px; text-align: center; padding: 6px 2px 4px; border-radius: 10px;
+  .slot { width: 72px; text-align: center; padding: 6px 2px 4px; border-radius: 10px;
     background: rgba(255,255,255,0.55); border: 3px solid transparent; position: relative; }
   .slot.selected { border-color: #e08a1e; background: #fff3d6; }
   .slot .icon { font-size: 34px; line-height: 1.15; }
@@ -94,10 +103,19 @@
     <div class="label">ENERGY</div>
     <div id="energyWrap"><div id="energyFill"></div></div>
   </div>
+  <div class="card stat" id="levelCard">
+    <div class="label">⭐ LEVEL</div>
+    <div class="value" id="levelValue">1</div>
+    <div id="xpWrap"><div id="xpFill"></div></div>
+  </div>
+  <div class="card stat">
+    <div class="label">🏚️ STORAGE</div>
+    <div class="value" id="storageValue">0/60</div>
+  </div>
 </div>
 
 <div class="hud card" id="orders">
-  <h3>📋 MARKET ORDERS</h3>
+  <h3>🚚 TRUCK ORDERS</h3>
   <div id="orderList"></div>
 </div>
 
@@ -105,7 +123,7 @@
 
 <div class="hud card" id="toolCard">
   <div id="toolName">🪓 Hoe</div>
-  <div class="hint">WASD walk · E work the soil<br>1–5 seeds · B shop · M sell · N sleep</div>
+  <div class="hint">WASD walk · E work / craft / fish<br>1–7 seeds · B shop · M sell · N sleep</div>
 </div>
 
 <div class="hud card" id="toast"></div>
@@ -116,12 +134,18 @@
   <div id="shopRows"></div>
 </div>
 
+<div class="hud card" id="production">
+  <h2 id="productionTitle">🍞 BAKERY</h2>
+  <div class="shopSub" id="productionSub">Turn harvest into goods — press E nearby, Esc closes</div>
+  <div id="productionRows"></div>
+</div>
+
 <div id="startOverlay">
   <div class="card panel">
     <h1>SUNFIELD</h1>
     <p>Till the soil, sow the seeds, water the rows.<br>
        Harvest, sell at market, and grow your farm season by season.</p>
-    <p>WASD walk · E work · 1–5 choose seed · B shop · M sell · N sleep</p>
+    <p>WASD walk · E work, craft, fish · 1–7 choose seed · B shop · M sell · N sleep</p>
     <div class="go">▶ CLICK TO START FARMING</div>
   </div>
 </div>

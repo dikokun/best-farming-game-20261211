@@ -1,7 +1,8 @@
 // DOM HUD: day and season counter, clock, coins, energy, the seed-and-harvest
 // hotbar, market orders, toasts and the supply shop panel.
 import { CROPS, CROP_KEYS } from "./crops.js";
-import { seasonOf, SHOP_ITEMS, harvestValue } from "./economy.js";
+import { seasonOf, SHOP_ITEMS, harvestValue, RECIPES, BUILDING_NAMES,
+  canCraft, storageUsed } from "./economy.js";
 
 const el = (id) => document.getElementById(id);
 let toastTimer = null;
@@ -46,7 +47,8 @@ export function refreshHud(state) {
     el("slot_" + key).classList.toggle("selected", state.selectedSeed === key);
   }
   el("counts_produce").textContent =
-    `🥚${state.produce.egg} 🥛${state.produce.milk} 🧀${state.produce.cheese}`;
+    `🥚${state.produce.egg} 🥛${state.produce.milk} 🧀${state.produce.cheese} 🧶${state.produce.wool ?? 0} 🥓${state.produce.bacon ?? 0}`;
+  refreshLevelStorage(state);
   const list = el("orderList");
   list.innerHTML = "";
   for (const order of state.orders) {
@@ -98,4 +100,67 @@ export function toggleShop(state, onBuy, force) {
 
 export function shopIsOpen() {
   return el("shop").style.display === "block";
+}
+
+
+export function refreshLevelStorage(state) {
+  el("levelValue").textContent = state.level;
+  el("xpFill").style.width =
+    Math.min(100, (state.xp / (state.level * 60)) * 100) + "%";
+  el("storageValue").textContent = `${storageUsed(state)}/${state.storageCap}`;
+}
+
+let openBuilding = null;
+export function toggleProduction(state, building, onCraft, onCollect, force) {
+  const panel = el("production");
+  const open = force !== undefined ? force : panel.style.display !== "block";
+  panel.style.display = open ? "block" : "none";
+  openBuilding = open ? building : null;
+  if (!open) return;
+  el("productionTitle").textContent =
+    `${{ bakery: "🍞", dairy: "🥛", jamKitchen: "🍓", loom: "🧶" }[building]} ${BUILDING_NAMES[building].toUpperCase()}`;
+  const job = state.production[building];
+  const rows = el("productionRows");
+  rows.innerHTML = "";
+  if (job) {
+    const recipe = RECIPES[building].find((r) => r.id === job.recipe);
+    const left = Math.max(0, Math.ceil((job.doneAt - Date.now()) / 1000));
+    const row = document.createElement("div");
+    row.className = "shopRow";
+    row.innerHTML = `<span>${recipe.icon} ${recipe.name} — ${left > 0 ? `ready in ${left}s` : "READY!"}</span>`;
+    const btn = document.createElement("button");
+    btn.textContent = left > 0 ? "⏳" : "COLLECT";
+    btn.disabled = left > 0;
+    btn.addEventListener("click", () => {
+      onCollect(building);
+      toggleProduction(state, building, onCraft, onCollect, true);
+    });
+    row.appendChild(btn);
+    rows.appendChild(row);
+    return;
+  }
+  for (const recipe of RECIPES[building]) {
+    const needs = Object.entries(recipe.needs)
+      .map(([item, qty]) => `${qty}× ${item}`).join(" + ");
+    const row = document.createElement("div");
+    row.className = "shopRow";
+    row.innerHTML =
+      `<span>${recipe.icon} ${recipe.name}<br><small style="color:#6b4a1f">${needs} · ${recipe.seconds}s · sells 🪙${recipe.price} · ⭐${recipe.xp} XP</small></span>`;
+    const btn = document.createElement("button");
+    btn.textContent = "MAKE";
+    btn.disabled = !canCraft(state, recipe);
+    btn.addEventListener("click", () => {
+      onCraft(building, recipe);
+      toggleProduction(state, building, onCraft, onCollect, true);
+    });
+    row.appendChild(btn);
+    rows.appendChild(row);
+  }
+}
+
+export function productionIsOpen() {
+  return el("production").style.display === "block";
+}
+export function productionBuilding() {
+  return openBuilding;
 }
