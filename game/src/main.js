@@ -274,6 +274,7 @@ function collectProduce() {
       animal.root.position.z - farmer.root.position.z);
     if (d < 3.2) {
       animal.hasProduce = false;
+      animal.produceTimer = 40;
       const key = { chicken: "egg", cow: "milk", goat: "cheese",
         pig: "bacon", sheep: "wool" }[animal.kind];
       state.produce[key]++;
@@ -648,6 +649,12 @@ scene.registerBeforeRender(() => {
   farmer.root.position.z = Math.max(-9.6, Math.min(9.8, farmer.root.position.z));
   animateFarmer(farmer, dt, moving);
   window.__sunfield = { farmer, camera, scene };
+  for (const animal of animals) {
+    if (!animal.hasProduce && animal.produceTimer > 0) {
+      animal.produceTimer -= dt;
+      if (animal.produceTimer <= 0) animal.hasProduce = true;
+    }
+  }
   animateAnimals(animals, dt, time);
   animateDecor(decor, dt, time);
   animateIcons(village.icons, time);

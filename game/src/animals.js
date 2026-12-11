@@ -44,7 +44,7 @@ export function buildChicken(scene, x, z) {
   const egg = ball(scene, root, "#fff6e0", 0.42, 0.16, -0.3, 0.3, 1.2);
   egg.setEnabled(false);
   return { kind: "chicken", root, head, egg, home: { x, z }, phase: Math.random() * 9,
-    target: null, hasProduce: false, produceIcon: "🥚", produceName: "Egg", producePrice: 9 };
+    target: null, hasProduce: true, produceIcon: "🥚", produceName: "Egg", producePrice: 9 };
 }
 
 export function buildCow(scene, x, z) {
@@ -88,7 +88,7 @@ export function buildCow(scene, x, z) {
   pail.parent = root; pail.castShadow = true;
   pail.setEnabled(false);
   return { kind: "cow", root, head, tail, egg: pail, home: { x, z }, phase: 2.4,
-    target: null, hasProduce: false, produceIcon: "🥛", produceName: "Milk", producePrice: 22 };
+    target: null, hasProduce: true, produceIcon: "🥛", produceName: "Milk", producePrice: 22 };
 }
 
 export function buildGoat(scene, x, z) {
@@ -118,7 +118,7 @@ export function buildGoat(scene, x, z) {
   const tail = box(scene, root, "#e8dcc8", 0, 1.25, -0.72, 0.13, 0.45, 0.13);
   tail.rotation.x = 0.7;
   return { kind: "goat", root, head, tail, egg: null, home: { x, z }, phase: 5.1,
-    target: null, hasProduce: false, produceIcon: "🧀", produceName: "Goat cheese", producePrice: 30 };
+    target: null, hasProduce: true, produceIcon: "🧀", produceName: "Goat cheese", producePrice: 30 };
 }
 
 export function animateAnimals(animals, dt, time) {
@@ -217,7 +217,7 @@ export function buildPig(scene, x, z) {
   tail.material = flatMaterial(scene, "#e87f9c");
   tail.parent = root;
   return { kind: "pig", root, head, tail, egg: null, home: { x, z }, phase: 1.2,
-    target: null, hasProduce: false, produceIcon: "🥓", produceName: "Bacon", producePrice: 48 };
+    target: null, hasProduce: true, produceIcon: "🥓", produceName: "Bacon", producePrice: 48 };
 }
 
 export function buildSheep(scene, x, z) {
@@ -244,5 +244,5 @@ export function buildSheep(scene, x, z) {
   const wool = ball(scene, root, "#ffffff", 0.85, 0.34, 0.55, 0.55, 0.85);
   wool.setEnabled(false);
   return { kind: "sheep", root, head, tail: null, egg: wool, home: { x, z }, phase: 3.7,
-    target: null, hasProduce: false, produceIcon: "🧶", produceName: "Wool", producePrice: 34 };
+    target: null, hasProduce: true, produceIcon: "🧶", produceName: "Wool", producePrice: 34 };
 }
