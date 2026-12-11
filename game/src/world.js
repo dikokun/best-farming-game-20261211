@@ -436,8 +436,8 @@ export function buildFarmDecor(scene) {
 
   // harvest cart with pumpkins
   const cart = new BABYLON.TransformNode("cart", scene);
-  cart.position.set(-8.9, 0, 4.9);
-  cart.rotation.y = 0.8;
+  cart.position.set(6.7, 0, 5.3);
+  cart.rotation.y = -0.4;
   cart.parent = root;
   box(scene, cart, "#a06a35", 0, 0.85, 0, 2.3, 0.16, 1.5);
   for (const sz of [-0.72, 0.72]) box(scene, cart, "#b07a3f", 0, 1.18, sz, 2.3, 0.55, 0.1);
