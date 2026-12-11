@@ -25,25 +25,36 @@ function fillField(ctx) {
   });
 }
 
+const VARIANTS = [
+  { minute: 9 * 60 + 40, energy: 82, level: 7, xp: 310,
+    orders: [["tomato", 3, 211], ["wheat", 6, 154], ["pumpkin", 2, 352]] },
+  { minute: 13 * 60 + 15, energy: 54, level: 8, xp: 120,
+    orders: [["corn", 4, 238], ["carrot", 5, 141], ["strawberry", 3, 296]] },
+  { minute: 16 * 60 + 50, energy: 31, level: 9, xp: 260,
+    orders: [["sunflower", 3, 264], ["tomato", 5, 342], ["wheat", 8, 205]] },
+  { minute: 11 * 60 + 5, energy: 67, level: 11, xp: 90,
+    orders: [["pumpkin", 3, 518], ["strawberry", 4, 388], ["corn", 6, 352]] },
+];
+let variantIndex = 0;
 function richState(ctx, day, coins) {
+  const v = VARIANTS[variantIndex++ % VARIANTS.length];
   const s = ctx.state;
   s.day = day;
   s.coins = coins;
-  s.energy = 82;
-  s.minuteOfDay = 9 * 60 + 40;
+  s.energy = v.energy;
+  s.minuteOfDay = v.minute;
   s.seeds = { wheat: 12, carrot: 9, tomato: 7, sunflower: 5, pumpkin: 4, corn: 6, strawberry: 5 };
   s.harvest = { wheat: 6, carrot: 4, tomato: 3, sunflower: 2, pumpkin: 1, corn: 3, strawberry: 2 };
   s.produce = { egg: 4, milk: 2, cheese: 1, wool: 2, bacon: 1 };
   s.goods = { bread: 2, jam: 1, fish: 3 };
-  s.level = 7;
-  s.xp = 310;
+  s.level = v.level;
+  s.xp = v.xp;
   s.storageCap = 100;
   s.selectedSeed = "tomato";
-  s.orders = [
-    { who: "Innkeeper Rosa", crop: "tomato", qty: 3, reward: 211, done: false },
-    { who: "Baker Tomas", crop: "wheat", qty: 6, reward: 154, done: false },
-    { who: "Chef Nadia", crop: "pumpkin", qty: 2, reward: 352, done: false },
-  ];
+  s.orders = v.orders.map(([crop, qty, reward], i) => ({
+    who: ["Innkeeper Rosa", "Baker Tomas", "Chef Nadia"][i],
+    crop, qty, reward, done: false,
+  }));
   ctx.refreshHud(s);
 }
 
