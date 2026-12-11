@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUNFIELD — a tiny farm</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #87c5e8;
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; }
+  #gameCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .hud { position: fixed; z-index: 10; color: #3d2b12; pointer-events: none;
+    -webkit-user-select: none; user-select: none; }
+  .card { background: rgba(255, 248, 230, 0.94); border: 3px solid #8a5a2b;
+    border-radius: 14px; box-shadow: 0 4px 14px rgba(60, 35, 5, 0.35); }
+  #topBar { top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px;
+    align-items: stretch; }
+  .stat { padding: 6px 14px; text-align: center; min-width: 86px; }
+  .stat .label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: #8a5a2b; }
+  .stat .value { font-size: 22px; font-weight: 800; line-height: 1.1; }
+  #dayCard .value { color: #b3541e; }
+  #coinCard .value { color: #a97b00; }
+  #energyWrap { width: 110px; height: 12px; background: #e8d9b8; border-radius: 7px;
+    margin: 4px auto 2px; overflow: hidden; border: 2px solid #8a5a2b; }
+  #energyFill { height: 100%; width: 100%; background: linear-gradient(90deg, #7bc950, #a8e063);
+    transition: width 0.25s; }
+  #title { top: 12px; left: 14px; padding: 8px 16px 10px; }
+  #title .name { font-size: 30px; font-weight: 900; letter-spacing: 2px; color: #b3541e;
+    text-shadow: 2px 2px 0 #ffe9b8; line-height: 1; }
+  #title .sub { font-size: 13px; font-weight: 700; color: #6b4a1f; letter-spacing: 1px; }
+  #orders { top: 12px; right: 14px; width: 218px; padding: 10px 14px; }
+  #orders h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: 1px; color: #8a5a2b; }
+  #orders .order { font-size: 15px; font-weight: 700; padding: 4px 0;
+    border-top: 2px dashed #d9c08a; display: flex; justify-content: space-between; }
+  #orders .order.done { color: #4d8f2f; }
+  #hotbar { bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px;
+    padding: 10px 12px; align-items: flex-end; }
+  .slot { width: 74px; text-align: center; padding: 6px 2px 4px; border-radius: 10px;
+    background: rgba(255,255,255,0.55); border: 3px solid transparent; position: relative; }
+  .slot.selected { border-color: #e08a1e; background: #fff3d6; }
+  .slot .icon { font-size: 30px; line-height: 1.15; }
+  .slot .cropName { font-size: 12px; font-weight: 800; letter-spacing: 0.5px; }
+  .slot .counts { font-size: 13px; font-weight: 700; color: #6b4a1f; }
+  .slot .key { position: absolute; top: 2px; left: 6px; font-size: 11px; font-weight: 800;
+    color: #a97b00; }
+  #toolCard { bottom: 14px; left: 14px; padding: 10px 16px; font-size: 16px; font-weight: 800; }
+  #toolCard .hint { font-size: 13px; font-weight: 700; color: #6b4a1f; margin-top: 3px;
+    line-height: 1.45; }
+  #toast { bottom: 128px; left: 50%; transform: translateX(-50%); padding: 8px 22px;
+    font-size: 20px; font-weight: 800; color: #b3541e; opacity: 0; transition: opacity 0.3s; }
+  #shop { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 520px;
+    padding: 18px 22px; pointer-events: auto; display: none; }
+  #shop h2 { margin: 0 0 4px; font-size: 26px; color: #b3541e; letter-spacing: 1px; }
+  #shop .shopSub { font-size: 14px; font-weight: 700; color: #6b4a1f; margin-bottom: 10px; }
+  .shopRow { display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 4px; border-top: 2px dashed #d9c08a; font-size: 17px; font-weight: 700; }
+  .shopRow button { pointer-events: auto; font: inherit; font-size: 15px; font-weight: 800;
+    background: #7bc950; color: #fff; border: 3px solid #4d8f2f; border-radius: 10px;
+    padding: 5px 16px; cursor: pointer; }
+  .shopRow button:disabled { background: #cbb98f; border-color: #a98f5f; cursor: default; }
+  #startOverlay { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: rgba(70, 45, 15, 0.28);
+    cursor: pointer; }
+  #startOverlay .panel { text-align: center; padding: 30px 54px; }
+  #startOverlay h1 { margin: 0; font-size: 64px; font-weight: 900; letter-spacing: 4px;
+    color: #b3541e; text-shadow: 3px 3px 0 #ffe9b8; }
+  #startOverlay p { font-size: 19px; font-weight: 700; color: #5a3d16; margin: 10px 0 4px;
+    line-height: 1.5; }
+  #startOverlay .go { font-size: 24px; font-weight: 900; color: #4d8f2f; margin-top: 14px; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+
+<div class="hud card" id="title">
+  <div class="name">SUNFIELD</div>
+  <div class="sub">A TINY FARM</div>
+</div>
+
+<div class="hud" id="topBar">
+  <div class="card stat" id="dayCard">
+    <div class="label" id="seasonLabel">SPRING</div>
+    <div class="value" id="dayValue">Day 1</div>
+  </div>
+  <div class="card stat">
+    <div class="label">TIME</div>
+    <div class="value" id="clockValue">07:00</div>
+  </div>
+  <div class="card stat" id="coinCard">
+    <div class="label">COINS</div>
+    <div class="value" id="coinValue">120</div>
+  </div>
+  <div class="card stat">
+    <div class="label">ENERGY</div>
+    <div id="energyWrap"><div id="energyFill"></div></div>
+  </div>
+</div>
+
+<div class="hud card" id="orders">
+  <h3>📋 MARKET ORDERS</h3>
+  <div id="orderList"></div>
+</div>
+
+<div class="hud card" id="hotbar"></div>
+
+<div class="hud card" id="toolCard">
+  <div id="toolName">🪓 Hoe</div>
+  <div class="hint">WASD walk · E work the soil<br>1–5 seeds · B shop · M sell · N sleep</div>
+</div>
+
+<div class="hud card" id="toast"></div>
+
+<div class="hud card" id="shop">
+  <h2>🌻 SUNFIELD SUPPLY</h2>
+  <div class="shopSub" id="shopSub">Seeds, tools and land — press B to close</div>
+  <div id="shopRows"></div>
+</div>
+
+<div id="startOverlay">
+  <div class="card panel">
+    <h1>SUNFIELD</h1>
+    <p>Till the soil, sow the seeds, water the rows.<br>
+       Harvest, sell at market, and grow your farm season by season.</p>
+    <p>WASD walk · E work · 1–5 choose seed · B shop · M sell · N sleep</p>
+    <div class="go">▶ CLICK TO START FARMING</div>
+  </div>
+</div>
+
+<script src="vendor/babylon.min.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+// Staged screenshot scenes (?shot=cover|plot|animals|shop): the farm at its
+// most complete — every crop stage in the tilled rows, the farmer mid-swing,
+// animals with produce, a full basket and the market orders on show.
+import { CROP_KEYS } from "./crops.js";
+
+function plantAt(ctx, col, row, crop, growth, watered = true) {
+  const plot = ctx.plots.find((p) => p.col === col && p.row === row);
+  plot.locked = false;
+  plot.tilled = true;
+  plot.crop = crop;
+  plot.growth = growth;
+  plot.watered = watered;
+  ctx.refreshPlotMesh(plot);
+}
+
+function fillField(ctx) {
+  const plan = [
+    ["wheat", 2], ["wheat", 1.3], ["carrot", 3], ["tomato", 4], ["sunflower", 5], ["pumpkin", 6],
+    ["carrot", 1.9], ["tomato", 2.6], ["wheat", 0.7], ["pumpkin", 3.8], ["sunflower", 3.2], ["tomato", 4],
+    ["sunflower", 5], ["pumpkin", 2.2], ["carrot", 3], ["wheat", 2], ["tomato", 1.4], ["carrot", 0.95],
+    ["pumpkin", 6], ["sunflower", 1.6], ["tomato", 4], ["carrot", 2.1], ["wheat", 1.25], ["pumpkin", 4.4],
+  ];
+  plan.forEach(([crop, growth], i) => {
+    plantAt(ctx, i % 6, Math.floor(i / 6), crop, growth, i % 3 !== 0);
+  });
+}
+
+function richState(ctx, day, coins) {
+  const s = ctx.state;
+  s.day = day;
+  s.coins = coins;
+  s.energy = 82;
+  s.minuteOfDay = 9 * 60 + 40;
+  s.seeds = { wheat: 12, carrot: 9, tomato: 7, sunflower: 5, pumpkin: 4 };
+  s.harvest = { wheat: 6, carrot: 4, tomato: 3, sunflower: 2, pumpkin: 1 };
+  s.produce = { egg: 4, milk: 2, cheese: 1 };
+  s.selectedSeed = "tomato";
+  s.orders = [
+    { who: "Innkeeper Rosa", crop: "tomato", qty: 3, reward: 211, done: false },
+    { who: "Baker Tomas", crop: "wheat", qty: 6, reward: 154, done: false },
+    { who: "Chef Nadia", crop: "pumpkin", qty: 2, reward: 352, done: false },
+  ];
+  ctx.refreshHud(s);
+}
+
+export function stageShot(name, ctx) {
+  const { camera, farmer, animals, sun } = ctx;
+  sun.intensity = 1.5;
+  if (name === "cover") {
+    fillField(ctx);
+    richState(ctx, 9, 486);
+    ctx.state.upgrades.land = true;
+    ctx.state.upgrades.sprinkler = true;
+    ctx.sprinkler.setEnabled(true);
+    const goat = ctx.addGoat();
+    goat.hasProduce = true;
+    for (const a of animals) a.hasProduce = true;
+    farmer.root.position.set(-0.6, 0, 5.9);
+    farmer.root.rotation.y = -0.55;
+    farmer.root.scaling.setAll(1.18);
+    farmer.setTool("hoe");
+    farmer.frozenSwing = 0.45;
+    ctx.setToolLabel("🪓", "Hoe — E tills the soil");
+    camera.setTarget(new BABYLON.Vector3(-0.7, 0.4, 0.7));
+    camera.alpha = 2.24;
+    camera.beta = 1.08;
+    camera.radius = 26.5;
+  } else if (name === "plot") {
+    fillField(ctx);
+    richState(ctx, 12, 612);
+    farmer.root.position.set(-3.2, 0, 4.3);
+    farmer.root.rotation.y = -0.9;
+    farmer.root.scaling.setAll(1.18);
+    farmer.setTool("can");
+    farmer.frozenSwing = 0.5;
+    ctx.setToolLabel("💧", "Watering can — crop drinks deep");
+    camera.setTarget(new BABYLON.Vector3(-3.4, 0.5, 0.6));
+    camera.alpha = 2.35;
+    camera.beta = 1.04;
+    camera.radius = 16.5;
+  } else if (name === "animals") {
+    fillField(ctx);
+    richState(ctx, 16, 904);
+    ctx.addGoat();
+    for (const a of animals) a.hasProduce = true;
+    farmer.root.position.set(5.9, 0, 5.4);
+    farmer.root.rotation.y = -0.35;
+    farmer.root.scaling.setAll(1.18);
+    farmer.setTool("basket");
+    farmer.frozenSwing = 0.55;
+    ctx.setToolLabel("🧺", "Basket — eggs, milk and cheese");
+    camera.setTarget(new BABYLON.Vector3(6.6, 0.5, 5.6));
+    camera.alpha = 1.95;
+    camera.beta = 1.02;
+    camera.radius = 18.5;
+  } else if (name === "shop") {
+    fillField(ctx);
+    richState(ctx, 21, 1280);
+    ctx.state.upgrades.sprinkler = true;
+    ctx.state.upgrades.boots = true;
+    ctx.sprinkler.setEnabled(true);
+    farmer.root.position.set(4.4, 0, 3.2);
+    farmer.root.rotation.y = 0.9;
+    farmer.setTool("hoe");
+    ctx.setToolLabel("🪓", "Golden hoe next — 300 coins");
+    camera.setTarget(new BABYLON.Vector3(0.5, 0.4, 1.2));
+    camera.alpha = 2.24;
+    camera.beta = 0.98;
+    camera.radius = 25;
+    ctx.toggleShop(ctx.state, ctx.buyItem, true);
+  }
+}

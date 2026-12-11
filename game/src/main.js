@@ -1,0 +1,503 @@
+// SUNFIELD — a tiny farm. Boot, camera, input, the work-the-soil loop
+// (till, sow, water, harvest), the day clock, weather and particles.
+import { CROPS, CROP_KEYS, buildCropMesh, growthStage, flatMaterial } from "./crops.js";
+import { buildIsland, buildPlots, buildBarn, buildMarketStall,
+  buildPondAndTrees, buildFences } from "./world.js";
+import { buildFarmer, animateFarmer } from "./farmer.js";
+import { buildChicken, buildCow, buildGoat, animateAnimals } from "./animals.js";
+import { newFarmState, rollOrders, sellEverything, tryFillOrder,
+  harvestValue, seasonOf } from "./economy.js";
+import { buildHotbar, refreshHud, showToast, setToolLabel,
+  toggleShop, shopIsOpen } from "./hud.js";
+import { initAudio, sfx } from "./audio.js";
+import { stageShot } from "./shots.js";
+
+const canvas = document.getElementById("gameCanvas");
+const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true });
+const scene = new BABYLON.Scene(engine);
+scene.clearColor = BABYLON.Color4.FromHexString("#8fd0f2ff");
+scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
+scene.fogDensity = 0.0045;
+scene.fogColor = BABYLON.Color3.FromHexString("#bfe3f5");
+
+const camera = new BABYLON.ArcRotateCamera("camera",
+  2.24, 0.98, 26, new BABYLON.Vector3(-1.5, 0.6, 0.5), scene);
+camera.lowerRadiusLimit = 12;
+camera.upperRadiusLimit = 42;
+camera.upperBetaLimit = 1.32;
+camera.attachControl(canvas, true);
+camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");
+
+const sun = new BABYLON.DirectionalLight("sun", new BABYLON.Vector3(-0.55, -1, -0.35), scene);
+sun.position = new BABYLON.Vector3(18, 26, 12);
+sun.intensity = 1.35;
+sun.diffuse = BABYLON.Color3.FromHexString("#fff1d6");
+const sky = new BABYLON.HemisphericLight("sky", new BABYLON.Vector3(0, 1, 0), scene);
+sky.intensity = 0.85;
+sky.diffuse = BABYLON.Color3.FromHexString("#dff2ff");
+sky.groundColor = BABYLON.Color3.FromHexString("#7a9a4d");
+const shadows = new BABYLON.ShadowGenerator(2048, sun);
+shadows.useBlurExponentialShadowMap = true;
+shadows.blurKernel = 24;
+shadows.bias = 0.0006;
+
+buildIsland(scene);
+const plots = buildPlots(scene);
+buildBarn(scene);
+buildMarketStall(scene);
+const nature = buildPondAndTrees(scene);
+buildFences(scene);
+const farmer = buildFarmer(scene);
+farmer.root.position.set(-1.2, 0, 2.7);
+farmer.root.rotation.y = -0.5;
+farmer.setTool("hoe");
+const animals = [
+  buildChicken(scene, 8.2, 7.6), buildChicken(scene, 9.6, 8.6),
+  buildChicken(scene, 7.4, 9.0), buildCow(scene, 10.2, 8.4),
+];
+let goat = null;
+
+// Sprinkler rig in the middle of the field, shown once bought.
+const sprinkler = new BABYLON.TransformNode("sprinkler", scene);
+sprinkler.position.set(-2.9, 0, 0.6);
+const sprinklerPost = BABYLON.MeshBuilder.CreateCylinder("sprinklerPost",
+  { diameter: 0.16, height: 1.5, tessellation: 8 }, scene);
+sprinklerPost.position.y = 0.75;
+sprinklerPost.material = flatMaterial(scene, "#9aa5ad");
+sprinklerPost.parent = sprinkler;
+const sprinklerHead = BABYLON.MeshBuilder.CreateSphere("sprinklerHead",
+  { diameter: 0.42, segments: 10 }, scene);
+sprinklerHead.position.y = 1.6;
+sprinklerHead.material = flatMaterial(scene, "#4fb3d9");
+sprinklerHead.parent = sprinkler;
+sprinkler.setEnabled(false);
+
+const state = newFarmState();
+rollOrders(state);
+let started = false;
+let raining = false;
+let rainTimer = 0;
+const keys = {};
+let moveTarget = null;
+let camTarget = new BABYLON.Vector3(-1.5, 0.6, 0.5);
+
+buildHotbar(state, (key) => { state.selectedSeed = key; refreshHud(state); });
+refreshHud(state);
+setToolLabel("🪓", "Hoe — E tills the soil");
+
+function refreshPlotMesh(plot) {
+  const stage = growthStage(plot);
+  if (plot.cropMesh && (stage !== plot.stage || !plot.crop)) {
+    plot.cropMesh.dispose(false, true);
+    plot.cropMesh = null;
+  }
+  if (plot.crop && !plot.cropMesh) {
+    plot.cropMesh = buildCropMesh(scene, plot.crop, stage);
+    plot.cropMesh.position.set(plot.x, 0.18, plot.z);
+    plot.stage = stage;
+    for (const mesh of plot.cropMesh.getChildMeshes()) shadows.addShadowCaster(mesh);
+  }
+  plot.soil.material = flatMaterial(scene,
+    plot.locked ? "#9db877" : plot.tilled ? "#7a4a24" : "#8a6a3d");
+  for (const furrow of plot.furrows) furrow.setEnabled(plot.tilled && !plot.locked);
+  plot.wet.visibility = plot.watered ? 0.85 : 0;
+  if (plot.lockSign) plot.lockSign.setEnabled(plot.locked);
+}
+
+for (const plot of plots) refreshPlotMesh(plot);
+scene.meshes.forEach((m) => { if (m.receiveShadow !== false) m.receiveShadow = true; });
+scene.meshes.forEach((m) => { if (m.castShadow) shadows.addShadowCaster(m); });
+
+// ---- particles and floating labels ----------------------------------------
+const bursts = [];
+function burst(x, y, z, hex, count = 16, speed = 2.4, size = 0.13, gravity = -5) {
+  for (let i = 0; i < count; i++) {
+    const p = BABYLON.MeshBuilder.CreateSphere("particle",
+      { diameter: size * (0.7 + Math.random() * 0.7), segments: 6 }, scene);
+    p.position.set(x, y, z);
+    p.material = flatMaterial(scene, hex);
+    bursts.push({
+      mesh: p, life: 0.75 + Math.random() * 0.4, gravity,
+      vx: (Math.random() - 0.5) * speed, vy: 1.6 + Math.random() * speed * 0.8,
+      vz: (Math.random() - 0.5) * speed,
+    });
+  }
+}
+
+function floatLabel(worldPos, text, color = "#b3541e") {
+  const div = document.createElement("div");
+  div.textContent = text;
+  div.style.cssText = "position:fixed;z-index:15;font:900 24px 'Trebuchet MS',sans-serif;" +
+    `color:${color};text-shadow:2px 2px 0 #fff8e6;pointer-events:none;transform:translate(-50%,-50%)`;
+  document.body.appendChild(div);
+  const start = performance.now();
+  const tick = () => {
+    const t = (performance.now() - start) / 1300;
+    if (t >= 1) { div.remove(); return; }
+    const p = BABYLON.Vector3.Project(
+      worldPos.add(new BABYLON.Vector3(0, t * 1.7, 0)),
+      BABYLON.Matrix.Identity(), scene.getTransformMatrix(),
+      camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()));
+    div.style.left = p.x + "px";
+    div.style.top = p.y + "px";
+    div.style.opacity = String(1 - t * t);
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+// ---- the work loop ----------------------------------------------------------
+function nearestPlot(maxDist = 2.6) {
+  let best = null, bestDist = maxDist;
+  let lockedBest = null, lockedDist = maxDist;
+  for (const plot of plots) {
+    const d = Math.hypot(plot.x - farmer.root.position.x, plot.z - farmer.root.position.z);
+    if (plot.locked) {
+      if (d < lockedDist) { lockedBest = plot; lockedDist = d; }
+    } else if (d < bestDist) { best = plot; bestDist = d; }
+  }
+  return best ?? lockedBest;
+}
+
+function spendEnergy(amount) {
+  if (state.energy < amount) {
+    showToast("😴 Too tired — press N to sleep");
+    sfx.error();
+    return false;
+  }
+  state.energy -= amount;
+  return true;
+}
+
+function faceToward(x, z) {
+  farmer.root.rotation.y = Math.atan2(x - farmer.root.position.x, z - farmer.root.position.z);
+}
+
+function workPlot(plot) {
+  if (!plot) { showToast("Walk to a plot, then press E"); return; }
+  if (plot.locked) {
+    showToast("🔒 South field — unlock it in the shop (B)");
+    sfx.error();
+    return;
+  }
+  faceToward(plot.x, plot.z);
+  const targets = state.upgrades.goldenHoe
+    ? plots.filter((p) => Math.abs(p.col - plot.col) <= 1 && p.row === plot.row && !p.locked)
+    : [plot];
+  let acted = false;
+  for (const p of targets) acted = workOnePlot(p) || acted;
+  if (acted) {
+    farmer.swing = 1;
+    refreshHud(state);
+  }
+}
+
+function workOnePlot(plot) {
+  const pos = new BABYLON.Vector3(plot.x, 0.7, plot.z);
+  if (!plot.tilled) {
+    if (!spendEnergy(4)) return false;
+    plot.tilled = true;
+    farmer.setTool("hoe");
+    setToolLabel("🪓", "Hoe — soil tilled");
+    burst(plot.x, 0.35, plot.z, "#7a4a24", 18, 2.8, 0.15);
+    sfx.till();
+  } else if (!plot.crop) {
+    const key = state.selectedSeed;
+    if (state.seeds[key] <= 0) {
+      showToast(`No ${CROPS[key].name} seeds — shop with B`);
+      sfx.error();
+      return false;
+    }
+    if (!spendEnergy(2)) return false;
+    state.seeds[key]--;
+    plot.crop = key;
+    plot.growth = 0;
+    plot.watered = false;
+    farmer.setTool("basket");
+    setToolLabel("🧺", `Sowed ${CROPS[key].name} — water it next`);
+    burst(plot.x, 0.4, plot.z, "#a8e063", 10, 1.6, 0.1);
+    sfx.plant();
+  } else if (growthStage(plot) >= 3) {
+    if (!spendEnergy(3)) return false;
+    const key = plot.crop;
+    state.harvest[key]++;
+    state.totalHarvested++;
+    plot.crop = null;
+    plot.growth = 0;
+    plot.watered = false;
+    farmer.setTool("basket");
+    setToolLabel("🧺", `Harvested ${CROPS[key].name}! Sell with M`);
+    burst(plot.x, 0.9, plot.z, "#ffd93d", 22, 3.0, 0.13, -3);
+    floatLabel(pos, `${CROPS[key].icon} +1`);
+    sfx.harvest();
+    for (const order of state.orders) {
+      if (tryFillOrder(state, order)) {
+        showToast(`📋 ${order.who} paid 🪙${order.reward} for the order!`);
+        floatLabel(new BABYLON.Vector3(plot.x, 1.6, plot.z), `🪙 +${order.reward}`, "#a97b00");
+        sfx.order();
+      }
+    }
+  } else if (!plot.watered) {
+    if (!spendEnergy(2)) return false;
+    plot.watered = true;
+    farmer.setTool("can");
+    setToolLabel("💧", "Watering can — crop drinks deep");
+    burst(plot.x, 1.1, plot.z, "#4fb3d9", 26, 1.7, 0.1, -7);
+    sfx.water();
+  } else {
+    const crop = CROPS[plot.crop];
+    const left = Math.max(0, crop.growDays - plot.growth).toFixed(1);
+    showToast(`${crop.icon} ${crop.name} growing — ${left} day(s) to harvest`);
+    return false;
+  }
+  refreshPlotMesh(plot);
+  return true;
+}
+
+function collectProduce() {
+  for (const animal of animals) {
+    if (!animal.hasProduce) continue;
+    const d = Math.hypot(animal.root.position.x - farmer.root.position.x,
+      animal.root.position.z - farmer.root.position.z);
+    if (d < 3.2) {
+      animal.hasProduce = false;
+      const key = animal.kind === "chicken" ? "egg" : animal.kind === "cow" ? "milk" : "cheese";
+      state.produce[key]++;
+      floatLabel(animal.root.position.add(new BABYLON.Vector3(0, 1.4, 0)),
+        `${animal.produceIcon} +1`);
+      showToast(`${animal.produceIcon} Collected ${animal.produceName}`);
+      if (animal.kind === "chicken") sfx.cluck();
+      if (animal.kind === "cow") sfx.moo();
+      refreshHud(state);
+      return true;
+    }
+  }
+  return false;
+}
+
+function sellAtMarket() {
+  const value = harvestValue(state);
+  if (value <= 0) { showToast("🧺 Basket is empty — harvest something first"); sfx.error(); return; }
+  sellEverything(state);
+  showToast(`🪙 Sold the basket for ${value} coins!`);
+  floatLabel(new BABYLON.Vector3(8.8, 3.2, 3.6), `🪙 +${value}`, "#a97b00");
+  burst(8.8, 2.6, 3.6, "#ffd93d", 30, 3.4, 0.13, -3);
+  sfx.coin();
+  refreshHud(state);
+}
+
+function buyItem(item) {
+  if (state.coins < item.price) { sfx.error(); return; }
+  state.coins -= item.price;
+  item.apply(state);
+  sfx.buy();
+  showToast(`${item.icon} ${item.name} — yours!`);
+  if (item.id === "land") {
+    for (const plot of plots) if (plot.row >= 3) { plot.locked = false; refreshPlotMesh(plot); }
+  }
+  if (item.id === "sprinkler") sprinkler.setEnabled(true);
+  if (item.id === "goat" && !goat) {
+    goat = buildGoat(scene, 6.4, 9.2);
+    animals.push(goat);
+    scene.meshes.forEach((m) => { if (m.castShadow) shadows.addShadowCaster(m); });
+  }
+  refreshHud(state);
+}
+
+function advanceDay() {
+  state.day++;
+  state.minuteOfDay = 7 * 60;
+  state.energy = 100;
+  raining = Math.random() < 0.3;
+  rainTimer = raining ? 26 : 0;
+  for (const plot of plots) {
+    if (plot.crop) {
+      const watered = plot.watered || raining || state.upgrades.sprinkler;
+      plot.growth += watered ? 1 : 0.35;
+      plot.watered = state.upgrades.sprinkler || raining;
+      refreshPlotMesh(plot);
+    }
+  }
+  for (const animal of animals) animal.hasProduce = true;
+  rollOrders(state);
+  const season = seasonOf(state.day);
+  scene.clearColor = BABYLON.Color4.FromHexString(season.sky + "ff");
+  sun.intensity = 1.35 * season.sun;
+  showToast(`${season.icon} Day ${state.day} — ${season.name}${raining ? " · rain waters the rows" : ""}`);
+  sfx.sleep();
+  refreshHud(state);
+}
+
+// ---- input ------------------------------------------------------------------
+window.addEventListener("keydown", (e) => {
+  keys[e.key.toLowerCase()] = true;
+  if (!started) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= 5) {
+    state.selectedSeed = CROP_KEYS[num - 1];
+    showToast(`${CROPS[state.selectedSeed].icon} ${CROPS[state.selectedSeed].name} seeds selected`);
+    refreshHud(state);
+  }
+  if (e.key.toLowerCase() === "e" || e.key === " ") {
+    if (!collectProduce()) workPlot(nearestPlot());
+  }
+  if (e.key.toLowerCase() === "b") toggleShop(state, buyItem);
+  if (e.key.toLowerCase() === "m") sellAtMarket();
+  if (e.key.toLowerCase() === "n") advanceDay();
+});
+window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (!started || shopIsOpen()) return;
+  const pick = scene.pick(e.clientX, e.clientY);
+  if (!pick.hit) return;
+  const plot = plots.find((p) => p.soil === pick.pickedMesh);
+  if (plot) {
+    const d = Math.hypot(plot.x - farmer.root.position.x, plot.z - farmer.root.position.z);
+    if (d < 3.0) workPlot(plot);
+    else moveTarget = { x: plot.x + 1.3, z: plot.z + 1.3, plot };
+    return;
+  }
+  moveTarget = { x: pick.pickedPoint.x, z: pick.pickedPoint.z, plot: null };
+});
+
+document.getElementById("startOverlay").addEventListener("click", () => {
+  document.getElementById("startOverlay").style.display = "none";
+  started = true;
+  initAudio();
+  showToast("🌱 Till a plot with E, sow seeds 1–5");
+});
+
+// ---- rain -------------------------------------------------------------------
+const rainDrops = [];
+function updateRain(dt) {
+  if (raining && rainTimer > 0) {
+    rainTimer -= dt;
+    if (rainTimer <= 0) raining = false;
+    for (let i = 0; i < 3; i++) {
+      const drop = BABYLON.MeshBuilder.CreateCylinder("rain",
+        { diameter: 0.035, height: 0.55, tessellation: 4 }, scene);
+      drop.position.set(farmer.root.position.x + (Math.random() - 0.5) * 30,
+        11, farmer.root.position.z + (Math.random() - 0.5) * 22);
+      drop.material = flatMaterial(scene, "#7ec8e3");
+      rainDrops.push({ mesh: drop, life: 1.1 });
+    }
+    if (Math.random() < dt * 2) {
+      const plot = plots[Math.floor(Math.random() * plots.length)];
+      if (plot.crop && !plot.watered) { plot.watered = true; refreshPlotMesh(plot); }
+    }
+  }
+  for (let i = rainDrops.length - 1; i >= 0; i--) {
+    const drop = rainDrops[i];
+    drop.mesh.position.y -= dt * 13;
+    drop.life -= dt;
+    if (drop.life <= 0 || drop.mesh.position.y < 0) {
+      drop.mesh.dispose();
+      rainDrops.splice(i, 1);
+    }
+  }
+}
+
+// ---- main loop ----------------------------------------------------------------
+let lastTime = performance.now();
+scene.registerBeforeRender(() => {
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  const time = now / 1000;
+
+  let mx = 0, mz = 0;
+  if (started && !shopIsOpen()) {
+    let fwd = 0, side = 0;
+    if (keys["w"] || keys["arrowup"]) fwd += 1;
+    if (keys["s"] || keys["arrowdown"]) fwd -= 1;
+    if (keys["a"] || keys["arrowleft"]) side -= 1;
+    if (keys["d"] || keys["arrowright"]) side += 1;
+    // camera-relative: W walks away from the camera, D walks screen-right
+    const fx = -Math.cos(camera.alpha), fz = -Math.sin(camera.alpha);
+    mx = fx * fwd - fz * side;
+    mz = fz * fwd + fx * side;
+  }
+  const speed = state.upgrades.boots ? 6.4 : 4.4;
+  let moving = false;
+  if (mx !== 0 || mz !== 0) {
+    moveTarget = null;
+    const len = Math.hypot(mx, mz);
+    farmer.root.position.x += (mx / len) * speed * dt;
+    farmer.root.position.z += (mz / len) * speed * dt;
+    farmer.root.rotation.y = Math.atan2(mx, mz);
+    moving = true;
+  } else if (moveTarget) {
+    const dx = moveTarget.x - farmer.root.position.x;
+    const dz = moveTarget.z - farmer.root.position.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 0.25) {
+      if (moveTarget.plot) workPlot(moveTarget.plot);
+      moveTarget = null;
+    } else {
+      farmer.root.position.x += (dx / dist) * speed * dt;
+      farmer.root.position.z += (dz / dist) * speed * dt;
+      farmer.root.rotation.y = Math.atan2(dx, dz);
+      moving = true;
+    }
+  }
+  farmer.root.position.x = Math.max(-13.6, Math.min(13.6, farmer.root.position.x));
+  farmer.root.position.z = Math.max(-9.6, Math.min(9.8, farmer.root.position.z));
+  animateFarmer(farmer, dt, moving);
+  animateAnimals(animals, dt, time);
+  for (const cloud of nature.clouds) {
+    cloud.position.x += dt * 0.45;
+    if (cloud.position.x > 30) cloud.position.x = -30;
+  }
+  if (sprinkler.isEnabled() && started) {
+    sprinklerHead.rotation.y += dt * 3.2;
+    if (Math.random() < dt * 22) {
+      burst(-2.9 + (Math.random() - 0.5) * 7, 1.7, 0.6 + (Math.random() - 0.5) * 6,
+        "#4fb3d9", 2, 0.7, 0.08, -6);
+    }
+  }
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const p = bursts[i];
+    p.life -= dt;
+    p.vy += p.gravity * dt;
+    p.mesh.position.x += p.vx * dt;
+    p.mesh.position.y += p.vy * dt;
+    p.mesh.position.z += p.vz * dt;
+    if (p.life <= 0 || p.mesh.position.y < 0.03) {
+      p.mesh.dispose();
+      bursts.splice(i, 1);
+    }
+  }
+  updateRain(dt);
+
+  if (started) {
+    state.minuteOfDay += dt * 2.2;
+    if (state.minuteOfDay >= 22 * 60) advanceDay();
+    const hour = state.minuteOfDay / 60;
+    const dayFrac = Math.max(0, Math.min(1, (hour - 6) / 14));
+    sun.intensity = (0.55 + Math.sin(dayFrac * Math.PI) * 0.95) * seasonOf(state.day).sun;
+    if (Math.floor(now / 500) !== Math.floor((now - dt * 1000) / 500)) refreshHud(state);
+  }
+  camTarget = BABYLON.Vector3.Lerp(camTarget,
+    new BABYLON.Vector3(farmer.root.position.x * 0.55 - 0.8, 0.6,
+      farmer.root.position.z * 0.55), 0.04);
+  if (!shotMode) camera.setTarget(camTarget);
+});
+
+engine.runRenderLoop(() => scene.render());
+window.addEventListener("resize", () => engine.resize());
+
+// ---- staged screenshots ---------------------------------------------------------
+const shotMode = new URLSearchParams(location.search).get("shot");
+if (shotMode) {
+  document.getElementById("startOverlay").style.display = "none";
+  started = true;
+  stageShot(shotMode, {
+    scene, camera, state, plots, farmer, animals, refreshPlotMesh, refreshHud,
+    setToolLabel, toggleShop, buyItem, sun, sprinkler,
+    addGoat: () => {
+      if (!goat) { goat = buildGoat(scene, 6.4, 9.2); animals.push(goat); }
+      return goat;
+    },
+  });
+}
