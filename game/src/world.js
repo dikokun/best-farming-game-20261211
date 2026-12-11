@@ -243,7 +243,7 @@ export function buildPondAndTrees(scene) {
   rim.material = flatMaterial(scene, "#e3d3ac");
   rim.parent = root; rim.receiveShadow = true;
   const treeSpots = [
-    [-12.6, -7.6, 1.25], [-9.8, -8.6, 1.0], [12.8, -1.5, 1.15], [-6.8, 9.4, 1.2],
+    [-12.6, -7.6, 1.25], [-9.8, -8.6, 1.0], [12.8, -1.5, 1.15], [-1.5, -9.7, 1.15],
     [-13.4, 1.8, 1.05], [4.8, -8.8, 1.2], [-3.4, -9.0, 0.95], [14.0, -6.4, 1.0],
   ];
   for (const [x, z, s] of treeSpots) {
@@ -641,13 +641,13 @@ export function buildVillage(scene) {
   for (const sx of [-1.6, 1.6]) box(scene, farmhouse, "#8a5a2b", sx, 1.05, 3.25, 0.15, 2.1, 0.15);
   const porchRoof = box(scene, farmhouse, "#c0392b", 0, 2.25, 2.7, 3.9, 0.16, 1.8);
   porchRoof.rotation.x = 0.18;
-  icons.farmhouse = emojiIcon(scene, "🏠", -11.6, 5.6, -6.6);
+  icons.farmhouse = emojiIcon(scene, "🏠", -11.6, 6.5, -6.6);
 
   // chicken coop with ramp
-  const coop = gabledHouse(scene, root, 13.1, 8.1, -1.35, "#e8b93a", "#b3541e", 2.6, 1.9, 2.2);
+  const coop = gabledHouse(scene, root, 13.5, 6.7, -1.35, "#fdf6e3", "#2e8f86", 2.6, 1.9, 2.2);
   const ramp = box(scene, coop, "#a06a35", 0, 0.45, 1.9, 0.85, 0.1, 1.9);
   ramp.rotation.x = 0.42;
-  icons.coop = emojiIcon(scene, "🐔", 13.1, 3.9, 8.1);
+  icons.coop = emojiIcon(scene, "🐔", 13.3, 3.9, 6.7);
 
   // bakery with striped awning and chimney smoke stack
   const bakery = gabledHouse(scene, root, -12.3, 1.4, 1.15, "#ffe0b8", "#8e5a2b", 3.9, 2.9, 3.3);
