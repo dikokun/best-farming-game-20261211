@@ -84,9 +84,19 @@ export function buildIsland(scene) {
     box(scene, root, "#3a3a3a", x + 6, 1.9, 9.6, 0.16, 3.8, 0.16);
     ball(scene, root, "#ffe9a8", x + 6, 4.05, 9.6, 0.55);
   }
-  // lane from the highway into the farmyard
-  const lane = box(scene, root, "#dcbd8a", 11.6, 0.04, 9.2, 3.4, 0.08, 7.4);
+  // paved driveway from the highway into the farmyard, curbs and dashes
+  const lane = box(scene, root, "#8d9299", 11.6, 0.05, 9.0, 3.6, 0.1, 7.6);
   lane.castShadow = false;
+  for (const dx of [-1.72, 1.72]) {
+    const curb = box(scene, root, "#fdf6e3", 11.6 + dx, 0.12, 9.0, 0.18, 0.14, 7.6);
+    curb.castShadow = false;
+  }
+  for (let z = 5.8; z <= 12.2; z += 1.6) {
+    const dash = box(scene, root, "#ffd93d", 11.6, 0.12, z, 0.26, 0.04, 0.9);
+    dash.castShadow = false;
+  }
+  const pad = box(scene, root, "#8d9299", 11.6, 0.05, 5.9, 5.6, 0.1, 3.4);
+  pad.castShadow = false;
   // distant hills
   const hills = [[-52, -34, 17], [38, -44, 21], [64, 6, 15], [-68, 16, 19],
     [8, -62, 24], [-30, 52, 16], [52, 44, 18]];
@@ -644,10 +654,10 @@ export function buildVillage(scene) {
   icons.farmhouse = emojiIcon(scene, "🏠", -11.6, 6.5, -6.6);
 
   // chicken coop with ramp
-  const coop = gabledHouse(scene, root, 13.5, 6.7, -1.35, "#fdf6e3", "#2e8f86", 2.6, 1.9, 2.2);
+  const coop = gabledHouse(scene, root, -13.0, 4.9, 1.35, "#fdf6e3", "#2e8f86", 2.6, 1.9, 2.2);
   const ramp = box(scene, coop, "#a06a35", 0, 0.45, 1.9, 0.85, 0.1, 1.9);
   ramp.rotation.x = 0.42;
-  icons.coop = emojiIcon(scene, "🐔", 13.3, 3.9, 6.7);
+  icons.coop = emojiIcon(scene, "🐔", -13.0, 3.9, 4.9);
 
   // bakery with striped awning and chimney smoke stack
   const bakery = gabledHouse(scene, root, -12.3, 1.4, 1.15, "#ffe0b8", "#8e5a2b", 3.9, 2.9, 3.3);
