@@ -618,8 +618,8 @@ scene.registerBeforeRender(() => {
     if (keys["d"] || keys["arrowright"]) side += 1;
     // camera-relative: W walks away from the camera, D walks screen-right
     const fx = -Math.cos(camera.alpha), fz = -Math.sin(camera.alpha);
-    mx = fx * fwd - fz * side;
-    mz = fz * fwd + fx * side;
+    mx = fx * fwd + fz * side;
+    mz = fz * fwd - fx * side;
   }
   const speed = state.upgrades.boots ? 6.4 : 4.4;
   let moving = false;
@@ -644,7 +644,7 @@ scene.registerBeforeRender(() => {
       moving = true;
     }
   }
-  farmer.root.position.x = Math.max(-13.6, Math.min(13.6, farmer.root.position.x));
+  farmer.root.position.x = Math.max(-14.5, Math.min(28.2, farmer.root.position.x));
   farmer.root.position.z = Math.max(-9.6, Math.min(9.8, farmer.root.position.z));
   animateFarmer(farmer, dt, moving);
   animateAnimals(animals, dt, time);
