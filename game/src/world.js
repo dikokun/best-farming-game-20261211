@@ -243,8 +243,8 @@ export function buildPondAndTrees(scene) {
   rim.material = flatMaterial(scene, "#e3d3ac");
   rim.parent = root; rim.receiveShadow = true;
   const treeSpots = [
-    [-12.6, -7.6, 1.25], [-9.8, -8.6, 1.0], [12.8, -1.5, 1.15], [-1.5, -9.7, 1.15],
-    [-13.4, 1.8, 1.05], [4.8, -8.8, 1.2], [-3.4, -9.0, 0.95], [14.0, -6.4, 1.0],
+    [-14.2, -9.2, 1.25], [-8.2, -9.8, 1.0], [14.2, -0.6, 1.15], [-1.5, -9.7, 1.15],
+    [-14.3, -1.2, 1.05], [6.4, -9.6, 1.2], [-7.6, -9.4, 0.95], [14.3, -9.4, 1.0],
   ];
   for (const [x, z, s] of treeSpots) {
     const tree = new BABYLON.TransformNode("tree", scene);
@@ -473,7 +473,7 @@ export function buildFarmDecor(scene) {
   }
 
   // bushes, rocks, mushrooms, lamp posts
-  const bushSpots = [[-13.2, -8.8], [5.2, 8.6], [13.6, 2.8], [-13.6, 5.2], [7.2, -8.9], [-5.2, -9.3]];
+  const bushSpots = [[-14.1, -6.2], [5.2, 8.6], [14.2, 4.4], [-13.6, 5.2], [7.2, -8.9], [3.9, -9.7]];
   for (const [x, z] of bushSpots) {
     ball(scene, root, "#2e8f3a", x, 0.62, z, 1.7, 0.82);
     ball(scene, root, "#3e9f35", x + 0.75, 0.48, z + 0.3, 1.2, 0.82);
@@ -482,7 +482,7 @@ export function buildFarmDecor(scene) {
         z + (rand() - 0.5) * 1.2, 0.17).castShadow = false;
     }
   }
-  for (const [x, z, s] of [[-12.2, 8.8, 1.1], [11.8, -4.6, 0.9], [-4.2, 9.6, 0.8], [-14.0, -4.2, 1.25]]) {
+  for (const [x, z, s] of [[-12.2, 8.8, 1.1], [14.1, -4.9, 0.9], [-4.2, 9.6, 0.8], [-14.0, -4.2, 1.25]]) {
     const rock = ball(scene, root, "#aeb9c2", x, 0.42 * s, z, 1.15 * s, 0.72);
     rock.rotation.y = x * 1.7;
   }
@@ -491,7 +491,7 @@ export function buildFarmDecor(scene) {
     cone(scene, root, "#e2543e", x, 0.62, z, 0.62, 0.45);
     ball(scene, root, "#ffffff", x + 0.14, 0.72, z + 0.1, 0.11).castShadow = false;
   }
-  for (const [x, z] of [[4.9, 4.9], [-9.9, -4.9], [12.9, 6.9]]) {
+  for (const [x, z] of [[4.9, 4.9], [-9.9, -4.9], [10.9, 9.3]]) {
     box(scene, root, "#3a3a3a", x, 1.35, z, 0.13, 2.7, 0.13);
     ball(scene, root, "#ffe9a8", x, 2.95, z, 0.46);
     cone(scene, root, "#3a3a3a", x, 3.32, z, 0.72, 0.4);
