@@ -317,8 +317,8 @@ export function buildFences(scene) {
   const runs = [
     { from: [-9.6, -4.3], to: [3.6, -4.3] },
     { from: [3.6, -4.3], to: [3.6, 5.2] },
-    { from: [5.6, 6.4], to: [12.6, 6.4] },
-    { from: [12.6, 6.4], to: [12.6, 0.6] },
+    { from: [5.6, 6.4], to: [9.6, 6.4] },
+    { from: [13.6, 6.4], to: [13.6, 0.6] },
   ];
   for (const run of runs) {
     const dx = run.to[0] - run.from[0], dz = run.to[1] - run.from[1];
