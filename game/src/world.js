@@ -668,7 +668,7 @@ export function buildVillage(scene) {
   icons.bakery = emojiIcon(scene, "🍞", -13.4, 5.1, -0.8);
 
   // dairy with milk churns
-  const dairy = gabledHouse(scene, root, 13.3, -4.6, -1.1, "#e3f2fd", "#3d7ea6", 3.7, 2.8, 3.2);
+  const dairy = gabledHouse(scene, root, 12.9, -1.4, -1.1, "#e3f2fd", "#3d7ea6", 3.7, 2.8, 3.2);
   for (const [x, z] of [[-2.3, 1.6], [-2.3, 0.6], [-2.3, -0.4]]) {
     const churn = BABYLON.MeshBuilder.CreateCylinder("churn",
       { diameterTop: 0.5, diameterBottom: 0.66, height: 1.05, tessellation: 12 }, scene);
@@ -676,7 +676,7 @@ export function buildVillage(scene) {
     churn.material = flatMaterial(scene, "#cfd8dc");
     churn.parent = dairy; churn.castShadow = true;
   }
-  icons.dairy = emojiIcon(scene, "🥛", 13.3, 4.9, -4.6);
+  icons.dairy = emojiIcon(scene, "🥛", 12.9, 4.9, -1.4);
 
   // jam kitchen, berry-red roof
   const jam = gabledHouse(scene, root, -4.9, -8.3, 0.12, "#ffe3ec", "#c2185b", 3.6, 2.7, 3.1);
