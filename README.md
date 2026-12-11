@@ -1,8 +1,8 @@
 # SUNFIELD — a tiny farm
 
-[![make.fun bounty](https://img.shields.io/badge/make.fun-best--farming--game-orange)](https://make.fun/bounty/best-farming-game-20261210-0800)
-[![competition](https://img.shields.io/badge/competition-best--farming--game--20261210--0800-green)](https://make.fun/bounty/best-farming-game-20261210-0800)
-[![play](https://img.shields.io/badge/play-in%20browser-blue)](https://make.fun/bounty/best-farming-game-20261210-0800)
+[![make.fun · best-farming-game-20261210-0800](https://make.fun/badge/best-farming-game-20261210-0800.svg)](https://make.fun/bounty/best-farming-game-20261210-0800?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
+[![rank](https://make.fun/badge/best-farming-game-20261210-0800/dikokun/best-farming-game-20261211/rank.svg)](https://make.fun/bounty/best-farming-game-20261210-0800/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
+[![reward](https://make.fun/badge/best-farming-game-20261210-0800/dikokun/best-farming-game-20261211/reward.svg)](https://make.fun/bounty/best-farming-game-20261210-0800?utm_source=github&utm_medium=readme&utm_campaign=best-farming-game-20261210-0800)
 
 A low-poly 3D farming game built with Babylon.js for the
 [make.fun best farming game bounty](https://make.fun/bounty/best-farming-game-20261210-0800).
