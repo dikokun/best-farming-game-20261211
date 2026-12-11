@@ -51,32 +51,63 @@ export function buildIsland(scene) {
   grass.castShadow = false;
   box(scene, root, "#5da83c", 0, -1.25, 0, 31.4, 0.5, 23.4).castShadow = false;
   box(scene, root, "#8a5a2b", 0, -2.1, 0, 29, 1.4, 21).castShadow = false;
-  // the sea around the island, foam at the shore, distant islets
-  const sea = BABYLON.MeshBuilder.CreateCylinder("sea",
-    { diameter: 190, height: 0.4, tessellation: 40 }, scene);
-  sea.position.y = -3.1;
-  sea.material = flatMaterial(scene, "#2f9fd8");
-  sea.parent = root;
-  const shallows = BABYLON.MeshBuilder.CreateCylinder("shallows",
-    { diameter: 52, height: 0.3, tessellation: 36 }, scene);
-  shallows.position.y = -2.95;
-  shallows.material = flatMaterial(scene, "#57c4e8");
-  shallows.parent = root;
-  const foam = BABYLON.MeshBuilder.CreateCylinder("foam",
-    { diameter: 38, height: 0.34, tessellation: 36 }, scene);
-  foam.position.y = -2.88;
-  foam.scaling.z = 0.78;
-  foam.material = flatMaterial(scene, "#e8f7ff");
-  foam.parent = root;
-  const islets = [[-34, -20, 7], [30, -26, 9], [38, 14, 6], [-40, 12, 8], [6, -38, 10], [-16, 34, 7]];
-  for (const [x, z, r] of islets) {
-    const isle = BABYLON.MeshBuilder.CreateCylinder("islet",
-      { diameterTop: r * 1.5, diameterBottom: r * 2.1, height: 2.6, tessellation: 14 }, scene);
-    isle.position.set(x, -2.2, z);
-    isle.material = flatMaterial(scene, "#63b83e");
-    isle.parent = root;
-    ball(scene, root, "#2f9e33", x, 0.6, z, r * 0.85, 0.75).castShadow = false;
-    ball(scene, root, "#3cb54a", x + r * 0.4, 0.1, z + r * 0.25, r * 0.55, 0.75)
+  // countryside ground running to the horizon, a highway along the south,
+  // distant hills and tree clusters — the farm sits in a valley, not on a cliff
+  const ground = BABYLON.MeshBuilder.CreateCylinder("countryside",
+    { diameter: 260, height: 0.5, tessellation: 44 }, scene);
+  ground.position.y = -0.29;
+  ground.material = flatMaterial(scene, "#69b741");
+  ground.parent = root;
+  ground.receiveShadow = true;
+  for (let i = 0; i < 9; i++) {
+    const patch = BABYLON.MeshBuilder.CreateCylinder("meadowPatch",
+      { diameter: 26 + (i % 3) * 12, height: 0.1, tessellation: 22 }, scene);
+    const a = i * 0.83 + 0.4;
+    patch.position.set(Math.cos(a) * (34 + (i % 4) * 13), -0.02, Math.sin(a) * (30 + (i % 3) * 12));
+    patch.material = flatMaterial(scene, i % 2 ? "#74c149" : "#5cae38");
+    patch.parent = root;
+  }
+  // the highway: asphalt, edge lines, dashed centre line, lamps
+  const highway = box(scene, root, "#4a4a52", 0, 0.02, 12.6, 260, 0.1, 5.2);
+  highway.castShadow = false;
+  for (const dz of [-2.35, 2.35]) {
+    const edge = box(scene, root, "#fdf6e3", 0, 0.09, 12.6 + dz, 260, 0.04, 0.22);
+    edge.castShadow = false;
+  }
+  for (let x = -64; x <= 64; x += 4) {
+    const dash = box(scene, root, "#ffd93d", x, 0.09, 12.6, 2.1, 0.04, 0.3);
+    dash.castShadow = false;
+  }
+  for (let x = -36; x <= 36; x += 12) {
+    box(scene, root, "#3a3a3a", x, 1.9, 15.6, 0.16, 3.8, 0.16);
+    ball(scene, root, "#ffe9a8", x, 4.05, 15.6, 0.55);
+    box(scene, root, "#3a3a3a", x + 6, 1.9, 9.6, 0.16, 3.8, 0.16);
+    ball(scene, root, "#ffe9a8", x + 6, 4.05, 9.6, 0.55);
+  }
+  // lane from the highway into the farmyard
+  const lane = box(scene, root, "#dcbd8a", 11.6, 0.04, 9.2, 3.4, 0.08, 7.4);
+  lane.castShadow = false;
+  // distant hills
+  const hills = [[-52, -34, 17], [38, -44, 21], [64, 6, 15], [-68, 16, 19],
+    [8, -62, 24], [-30, 52, 16], [52, 44, 18]];
+  for (const [x, z, r] of hills) {
+    const hill = ball(scene, root, "#5da83c", x, -r * 0.32, z, r * 2, 0.62);
+    hill.castShadow = false;
+    ball(scene, root, "#4d9f3a", x + r * 0.5, -r * 0.2, z + r * 0.3, r * 1.1, 0.6)
+      .castShadow = false;
+  }
+  // far tree clusters
+  let treeSeed = 53;
+  const trand = () => (treeSeed = (treeSeed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 46; i++) {
+    const a = trand() * Math.PI * 2;
+    const dist = 27 + trand() * 42;
+    const x = Math.cos(a) * dist;
+    const z = Math.sin(a) * dist * 0.82;
+    if (Math.abs(z - 12.6) < 6) continue;
+    const s = 1.1 + trand() * 1.3;
+    box(scene, root, "#7a4a24", x, 0.8 * s, z, 0.4 * s, 1.6 * s, 0.4 * s).castShadow = false;
+    ball(scene, root, i % 3 ? "#2f9e33" : "#3cb54a", x, 2.5 * s, z, 2.6 * s, 0.9)
       .castShadow = false;
   }
   // mown stripes

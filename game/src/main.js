@@ -383,14 +383,41 @@ function loadTruck() {
   refreshHud(state);
 }
 
+function driveTruckAlong(dt, waypoints, speed, onDone) {
+  const truck = village.truck;
+  const target = waypoints[0];
+  if (!target) { onDone(); return; }
+  const dx = target.x - truck.position.x;
+  const dz = target.z - truck.position.z;
+  const dist = Math.hypot(dx, dz);
+  const step = speed * dt;
+  truck.rotation.y = Math.atan2(dx, dz);
+  truck.position.y = Math.abs(Math.sin(performance.now() / 65)) * 0.045;
+  if (dist <= step) {
+    truck.position.x = target.x;
+    truck.position.z = target.z;
+    waypoints.shift();
+    if (waypoints.length === 0) {
+      truck.position.y = 0;
+      onDone();
+    }
+  } else {
+    truck.position.x += (dx / dist) * step;
+    truck.position.z += (dz / dist) * step;
+  }
+}
+
 function updateTruck(dt) {
   const truck = village.truck;
   if (truckState.phase === "leaving") {
     truckState.timer += dt;
     if (truckState.timer > 0.9) {
-      truck.position.x += dt * 7.5;
-      truck.position.y = Math.abs(Math.sin(truckState.timer * 14)) * 0.05;
-      if (truck.position.x > 34) {
+      if (!truckState.route) {
+        truckState.route = [
+          { x: 11.6, z: 11.4 }, { x: 15.5, z: 12.6 }, { x: 46, z: 12.6 },
+        ];
+      }
+      driveTruckAlong(dt, truckState.route, 9.5, () => {
         state.coins += truckState.paid;
         state.totalEarned += truckState.paid;
         if (gainXp(state, 20)) showToast(`⭐ Level ${state.level}! The farm grows`);
@@ -398,31 +425,32 @@ function updateTruck(dt) {
         sfx.coin();
         truckState.paid = 0;
         truckState.loaded = 0;
+        truckState.route = null;
         village.setTruckLoad(0);
         truckState.phase = "gone";
         truckState.timer = 0;
         rollOrders(state);
         refreshHud(state);
-      }
+      });
     }
   } else if (truckState.phase === "gone") {
     truckState.timer += dt;
     if (truckState.timer > 14) {
-      truck.position.set(-34, 0, 5.9);
-      truck.rotation.y = Math.PI / 2;
+      truck.position.set(-46, 0, 12.6);
+      truckState.route = [
+        { x: 8.2, z: 12.6 }, { x: 11.6, z: 11.4 }, { x: 11.6, z: 5.9 },
+      ];
       truckState.phase = "arriving";
-      showToast("🚚 A truck is coming for the next orders!");
+      showToast("🚚 A truck is coming down the highway!");
     }
   } else if (truckState.phase === "arriving") {
-    truck.position.x += dt * 7.5;
-    truck.position.y = Math.abs(Math.sin(performance.now() / 70)) * 0.05;
-    if (truck.position.x >= 11.6) {
-      truck.position.x = 11.6;
-      truck.position.y = 0;
+    driveTruckAlong(dt, truckState.route, 9.5, () => {
+      truck.rotation.y = Math.PI / 2;
+      truckState.route = null;
       truckState.phase = "parked";
       showToast("🚚 Truck parked — load the orders with E");
       sfx.buy();
-    }
+    });
   }
   village.icons.truck.position.set(truck.position.x, 4.6, truck.position.z);
   village.icons.truck.setEnabled(truckState.phase === "parked");
