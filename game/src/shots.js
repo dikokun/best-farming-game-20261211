@@ -35,9 +35,8 @@ const VARIANTS = [
   { minute: 11 * 60 + 5, energy: 67, level: 11, xp: 90,
     orders: [["pumpkin", 3, 518], ["strawberry", 4, 388], ["corn", 6, 352]] },
 ];
-let variantIndex = 0;
 function richState(ctx, day, coins) {
-  const v = VARIANTS[variantIndex++ % VARIANTS.length];
+  const v = VARIANTS[{ 9: 0, 12: 1, 16: 2, 21: 3 }[day] ?? 0];
   const s = ctx.state;
   s.day = day;
   s.coins = coins;
@@ -99,16 +98,16 @@ export function stageShot(name, ctx) {
     richState(ctx, 16, 904);
     ctx.addGoat();
     for (const a of animals) a.hasProduce = true;
-    farmer.root.position.set(5.9, 0, 5.4);
-    farmer.root.rotation.y = -0.35;
+    farmer.root.position.set(18.4, 0, 4.6);
+    farmer.root.rotation.y = -0.9;
     farmer.root.scaling.setAll(1.18);
     farmer.setTool("basket");
     farmer.frozenSwing = 0.55;
     ctx.setToolLabel("🧺", "Basket — eggs, milk and cheese");
-    camera.setTarget(new BABYLON.Vector3(6.6, 0.5, 5.6));
-    camera.alpha = 1.95;
-    camera.beta = 1.02;
-    camera.radius = 18.5;
+    camera.setTarget(new BABYLON.Vector3(21.2, 0.5, 1.4));
+    camera.alpha = 2.25;
+    camera.beta = 1.06;
+    camera.radius = 15.5;
   } else if (name === "shop") {
     fillField(ctx);
     richState(ctx, 21, 1280);
