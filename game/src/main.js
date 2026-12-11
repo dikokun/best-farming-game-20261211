@@ -647,6 +647,7 @@ scene.registerBeforeRender(() => {
   farmer.root.position.x = Math.max(-14.5, Math.min(28.2, farmer.root.position.x));
   farmer.root.position.z = Math.max(-9.6, Math.min(9.8, farmer.root.position.z));
   animateFarmer(farmer, dt, moving);
+  window.__sunfield = { farmer, camera, scene };
   animateAnimals(animals, dt, time);
   animateDecor(decor, dt, time);
   animateIcons(village.icons, time);
