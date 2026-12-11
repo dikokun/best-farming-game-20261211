@@ -644,10 +644,10 @@ export function buildVillage(scene) {
   icons.farmhouse = emojiIcon(scene, "🏠", -11.6, 5.6, -6.6);
 
   // chicken coop with ramp
-  const coop = gabledHouse(scene, root, 11.9, 9.3, -0.5, "#e8b93a", "#b3541e", 2.6, 1.9, 2.2);
+  const coop = gabledHouse(scene, root, 13.1, 8.1, -1.35, "#e8b93a", "#b3541e", 2.6, 1.9, 2.2);
   const ramp = box(scene, coop, "#a06a35", 0, 0.45, 1.9, 0.85, 0.1, 1.9);
   ramp.rotation.x = 0.42;
-  icons.coop = emojiIcon(scene, "🐔", 11.9, 3.9, 9.3);
+  icons.coop = emojiIcon(scene, "🐔", 13.1, 3.9, 8.1);
 
   // bakery with striped awning and chimney smoke stack
   const bakery = gabledHouse(scene, root, -12.3, 1.4, 1.15, "#ffe0b8", "#8e5a2b", 3.9, 2.9, 3.3);
