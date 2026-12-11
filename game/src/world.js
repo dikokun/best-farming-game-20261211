@@ -251,8 +251,8 @@ export function buildPondAndTrees(scene) {
   rim.material = flatMaterial(scene, "#e3d3ac");
   rim.parent = root; rim.receiveShadow = true;
   const treeSpots = [
-    [-14.2, -10.6, 1.25], [-8.2, -11.2, 1.0], [14.2, -0.6, 1.15], [-1.5, -11.4, 1.15],
-    [-14.3, -1.2, 1.05], [6.4, -11.2, 1.2], [-7.6, -11.0, 0.95], [14.3, -10.8, 1.0],
+    [-15.5, -12.5, 1.15], [-8.2, -13.5, 0.95], [16.5, -7.5, 1.05], [-1.5, -13.8, 1.05],
+    [-16.2, -1.2, 0.95], [6.4, -13.5, 1.1], [-7.6, -13.2, 0.9], [15.5, -12.8, 0.95],
   ];
   for (const [x, z, s] of treeSpots) {
     const tree = new BABYLON.TransformNode("tree", scene);
@@ -273,7 +273,7 @@ export function buildPondAndTrees(scene) {
     }
   }
   // pine trees
-  for (const [x, z] of [[-13.8, -4.4], [6.8, -9.4], [-12.9, 9.5]]) {
+  for (const [x, z] of [[-15.8, -4.4], [8.6, -12.8], [-14.5, 9.5]]) {
     const pine = new BABYLON.TransformNode("pine", scene);
     pine.position.set(x, 0, z);
     pine.parent = root;
