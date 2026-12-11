@@ -51,6 +51,34 @@ export function buildIsland(scene) {
   grass.castShadow = false;
   box(scene, root, "#5da83c", 0, -1.25, 0, 31.4, 0.5, 23.4).castShadow = false;
   box(scene, root, "#8a5a2b", 0, -2.1, 0, 29, 1.4, 21).castShadow = false;
+  // the sea around the island, foam at the shore, distant islets
+  const sea = BABYLON.MeshBuilder.CreateCylinder("sea",
+    { diameter: 190, height: 0.4, tessellation: 40 }, scene);
+  sea.position.y = -3.1;
+  sea.material = flatMaterial(scene, "#2f9fd8");
+  sea.parent = root;
+  const shallows = BABYLON.MeshBuilder.CreateCylinder("shallows",
+    { diameter: 52, height: 0.3, tessellation: 36 }, scene);
+  shallows.position.y = -2.95;
+  shallows.material = flatMaterial(scene, "#57c4e8");
+  shallows.parent = root;
+  const foam = BABYLON.MeshBuilder.CreateCylinder("foam",
+    { diameter: 38, height: 0.34, tessellation: 36 }, scene);
+  foam.position.y = -2.88;
+  foam.scaling.z = 0.78;
+  foam.material = flatMaterial(scene, "#e8f7ff");
+  foam.parent = root;
+  const islets = [[-34, -20, 7], [30, -26, 9], [38, 14, 6], [-40, 12, 8], [6, -38, 10], [-16, 34, 7]];
+  for (const [x, z, r] of islets) {
+    const isle = BABYLON.MeshBuilder.CreateCylinder("islet",
+      { diameterTop: r * 1.5, diameterBottom: r * 2.1, height: 2.6, tessellation: 14 }, scene);
+    isle.position.set(x, -2.2, z);
+    isle.material = flatMaterial(scene, "#63b83e");
+    isle.parent = root;
+    ball(scene, root, "#2f9e33", x, 0.6, z, r * 0.85, 0.75).castShadow = false;
+    ball(scene, root, "#3cb54a", x + r * 0.4, 0.1, z + r * 0.25, r * 0.55, 0.75)
+      .castShadow = false;
+  }
   // mown stripes
   for (let i = 0; i < 7; i++) {
     const stripe = box(scene, root, i % 2 ? "#6fc247" : "#5cae38",
