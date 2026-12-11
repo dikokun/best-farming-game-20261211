@@ -70,8 +70,10 @@ export function buildIsland(scene) {
   // the highway: asphalt, edge lines, dashed centre line, lamps
   const highway = box(scene, root, "#4a4a52", 0, 0.02, 12.6, 260, 0.1, 5.2);
   highway.castShadow = false;
-  for (const dz of [-2.35, 2.35]) {
-    const edge = box(scene, root, "#fdf6e3", 0, 0.09, 12.6 + dz, 260, 0.04, 0.22);
+  const farEdge = box(scene, root, "#fdf6e3", 0, 0.09, 14.95, 260, 0.04, 0.22);
+  farEdge.castShadow = false;
+  for (const [cx, w] of [[-62.5, 135], [73.5, 113]]) {
+    const edge = box(scene, root, "#fdf6e3", cx, 0.09, 10.25, w, 0.04, 0.22);
     edge.castShadow = false;
   }
   for (let x = -64; x <= 64; x += 4) {
@@ -85,13 +87,9 @@ export function buildIsland(scene) {
     ball(scene, root, "#ffe9a8", x + 6, 4.05, 9.6, 0.55);
   }
   // paved driveway from the highway into the farmyard, curbs and dashes
-  const lane = box(scene, root, "#5d6167", 11.6, 0.05, 9.0, 3.4, 0.1, 7.6);
+  const lane = box(scene, root, "#5d6167", 11.6, 0.05, 7.6, 3.4, 0.1, 4.8);
   lane.castShadow = false;
-  for (const dx of [-1.72, 1.72]) {
-    const curb = box(scene, root, "#fdf6e3", 11.6 + dx, 0.12, 9.0, 0.18, 0.14, 7.6);
-    curb.castShadow = false;
-  }
-  for (let z = 5.8; z <= 12.2; z += 1.6) {
+  for (let z = 5.8; z <= 9.4; z += 1.6) {
     const dash = box(scene, root, "#ffd93d", 11.6, 0.12, z, 0.26, 0.04, 0.9);
     dash.castShadow = false;
   }
