@@ -72,7 +72,7 @@ export function buildIsland(scene) {
   highway.castShadow = false;
   const farEdge = box(scene, root, "#fdf6e3", 0, 0.09, 14.95, 260, 0.04, 0.22);
   farEdge.castShadow = false;
-  for (const [cx, w] of [[-62.5, 135], [73.5, 113]]) {
+  for (const [cx, w] of [[-60.05, 139.9], [71.65, 116.7]]) {
     const edge = box(scene, root, "#fdf6e3", cx, 0.09, 10.25, w, 0.04, 0.22);
     edge.castShadow = false;
   }
