@@ -85,7 +85,7 @@ export function buildIsland(scene) {
     ball(scene, root, "#ffe9a8", x + 6, 4.05, 9.6, 0.55);
   }
   // paved driveway from the highway into the farmyard, curbs and dashes
-  const lane = box(scene, root, "#8d9299", 11.6, 0.05, 9.0, 3.6, 0.1, 7.6);
+  const lane = box(scene, root, "#5d6167", 11.6, 0.05, 9.0, 3.4, 0.1, 7.6);
   lane.castShadow = false;
   for (const dx of [-1.72, 1.72]) {
     const curb = box(scene, root, "#fdf6e3", 11.6 + dx, 0.12, 9.0, 0.18, 0.14, 7.6);
@@ -95,7 +95,7 @@ export function buildIsland(scene) {
     const dash = box(scene, root, "#ffd93d", 11.6, 0.12, z, 0.26, 0.04, 0.9);
     dash.castShadow = false;
   }
-  const pad = box(scene, root, "#8d9299", 11.6, 0.05, 5.9, 5.6, 0.1, 3.4);
+  const pad = box(scene, root, "#5d6167", 11.6, 0.05, 5.9, 5.6, 0.1, 3.4);
   pad.castShadow = false;
   // distant hills
   const hills = [[-52, -34, 17], [38, -44, 21], [64, 6, 15], [-68, 16, 19],
@@ -654,10 +654,10 @@ export function buildVillage(scene) {
   icons.farmhouse = emojiIcon(scene, "🏠", -11.6, 6.5, -6.6);
 
   // chicken coop with ramp
-  const coop = gabledHouse(scene, root, -13.0, 4.9, 1.35, "#fdf6e3", "#2e8f86", 2.6, 1.9, 2.2);
+  const coop = gabledHouse(scene, root, 25.5, -3.6, -0.7, "#fdf6e3", "#2e8f86", 2.6, 1.9, 2.2);
   const ramp = box(scene, coop, "#a06a35", 0, 0.45, 1.9, 0.85, 0.1, 1.9);
   ramp.rotation.x = 0.42;
-  icons.coop = emojiIcon(scene, "🐔", -13.0, 3.9, 4.9);
+  icons.coop = emojiIcon(scene, "🐔", 25.5, 3.9, -3.6);
 
   // bakery with striped awning and chimney smoke stack
   const bakery = gabledHouse(scene, root, -12.3, 1.4, 1.15, "#ffe0b8", "#8e5a2b", 3.9, 2.9, 3.3);
@@ -670,7 +670,7 @@ export function buildVillage(scene) {
   icons.bakery = emojiIcon(scene, "🍞", -12.3, 5.1, 1.4);
 
   // dairy with milk churns
-  const dairy = gabledHouse(scene, root, 12.7, -3.4, -1.1, "#e3f2fd", "#3d7ea6", 3.7, 2.8, 3.2);
+  const dairy = gabledHouse(scene, root, 13.3, -4.6, -1.1, "#e3f2fd", "#3d7ea6", 3.7, 2.8, 3.2);
   for (const [x, z] of [[-2.3, 1.6], [-2.3, 0.6], [-2.3, -0.4]]) {
     const churn = BABYLON.MeshBuilder.CreateCylinder("churn",
       { diameterTop: 0.5, diameterBottom: 0.66, height: 1.05, tessellation: 12 }, scene);
@@ -678,7 +678,7 @@ export function buildVillage(scene) {
     churn.material = flatMaterial(scene, "#cfd8dc");
     churn.parent = dairy; churn.castShadow = true;
   }
-  icons.dairy = emojiIcon(scene, "🥛", 12.7, 4.9, -3.4);
+  icons.dairy = emojiIcon(scene, "🥛", 13.3, 4.9, -4.6);
 
   // jam kitchen, berry-red roof
   const jam = gabledHouse(scene, root, -4.9, -8.3, 0.12, "#ffe3ec", "#c2185b", 3.6, 2.7, 3.1);
@@ -777,6 +777,15 @@ export function buildVillage(scene) {
     }
   };
   pen(-8.2, -6.2, 4.6, 3.4, "#8a6a4a");
+  // east pasture for the livestock, dirt path from the farmyard
+  pen(21.5, 0.8, 14.5, 12.5, "#8fd45e");
+  const pasturePath = box(scene, root, "#dcbd8a", 15.6, 0.04, 3.4, 4.6, 0.08, 1.9);
+  pasturePath.castShadow = false;
+  const trough = box(scene, root, "#7a4a24", 18.2, 0.32, 5.2, 2.6, 0.5, 0.9);
+  trough.castShadow = true;
+  box(scene, root, "#57c4e8", 18.2, 0.6, 5.2, 2.4, 0.12, 0.7);
+  ball(scene, root, "#e8c84a", 24.6, 0.5, 4.8, 1.7, 0.62);
+  ball(scene, root, "#e8c84a", 17.6, 0.5, -3.8, 1.5, 0.62);
   pen(12.1, 1.9, 4.2, 3.6, "#a8d97a");
   const mud = BABYLON.MeshBuilder.CreateCylinder("mudPuddle",
     { diameter: 2.2, height: 0.08, tessellation: 16 }, scene);

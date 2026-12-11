@@ -54,7 +54,7 @@ const decor = buildFarmDecor(scene);
 const village = buildVillage(scene);
 const BUILDINGS = [
   { id: "bakery", x: -12.3, z: 1.4 },
-  { id: "dairy", x: 12.7, z: -3.4 },
+  { id: "dairy", x: 13.3, z: -4.6 },
   { id: "jamKitchen", x: -4.9, z: -8.3 },
   { id: "loom", x: 1.8, z: -8.6 },
 ];
@@ -63,8 +63,8 @@ farmer.root.position.set(-1.2, 0, 2.7);
 farmer.root.rotation.y = -0.5;
 farmer.setTool("hoe");
 const animals = [
-  buildChicken(scene, 7.6, 8.2), buildChicken(scene, 8.8, 8.6),
-  buildChicken(scene, 7.0, 7.3), buildCow(scene, 8.7, 7.1),
+  buildChicken(scene, 19.2, 0.6), buildChicken(scene, 21.4, 2.8),
+  buildChicken(scene, 17.9, 3.4), buildCow(scene, 22.8, 3.2),
   buildPig(scene, -8.4, -6.0), buildSheep(scene, 12.0, 1.8),
 ];
 let goat = null;
@@ -311,7 +311,7 @@ function buyItem(item) {
   }
   if (item.id === "sprinkler") sprinkler.setEnabled(true);
   if (item.id === "goat" && !goat) {
-    goat = buildGoat(scene, 6.1, 8.0);
+    goat = buildGoat(scene, 25.2, 1.2);
     animals.push(goat);
     scene.meshes.forEach((m) => { if (m.castShadow) shadows.addShadowCaster(m); });
   }
@@ -703,7 +703,7 @@ if (shotMode) {
     setToolLabel, toggleShop, buyItem, sun, sprinkler,
     village,
     addGoat: () => {
-      if (!goat) { goat = buildGoat(scene, 6.1, 8.0); animals.push(goat); }
+      if (!goat) { goat = buildGoat(scene, 25.2, 1.2); animals.push(goat); }
       return goat;
     },
   });
